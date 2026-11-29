@@ -1,7 +1,9 @@
 // Strona badania: wszystkie liczby z data/results.json i data/sessions/PAT.json (PRD-03 §3, kryterium 4).
 // Wykresy: SVG bez bibliotek, zgodnie ze skillem dataviz (cienkie znaczniki, legenda, podpowiedzi, tabele).
 
-import { orpIndex, renderWord } from "./prezentacja.js";
+import { orpIndex, renderWord } from "./prezentacja.js?v=3";
+
+const V = "3"; // wersja plików danych (omija starą pamięć podręczną przeglądarki)
 
 const $ = (id) => document.getElementById(id);
 const SVGNS = "http://www.w3.org/2000/svg";
@@ -88,6 +90,8 @@ function frame(svg, W, H, m, xTicks, yTicks, xs, ys, xLabel, yLabel, xFmt = Stri
   if (yLabel) el("text", { x: 12, y: (m.t + H - m.b) / 2, "text-anchor": "middle", fill: css("--text-muted"), "font-size": 12, transform: `rotate(-90 12 ${(m.t + H - m.b) / 2})` }, svg, yLabel);
 }
 const linear = (d0, d1, r0, r1) => (v) => r0 + ((v - d0) / (d1 - d0)) * (r1 - r0);
+// szerokość wykresu = rzeczywista szerokość kontenera, więc napisy mają realne piksele także na telefonie
+const widthOf = (box) => Math.max(320, Math.min(860, Math.round(box.clientWidth || 860)));
 
 // pionowy słupek z zaokrąglonym (4 px) końcem i płaską podstawą
 function bar(svg, x, y0, y1, w, fill) {
@@ -97,17 +101,37 @@ function bar(svg, x, y0, y1, w, fill) {
 }
 
 // ---------- dane ----------
-const [R, S] = await Promise.all([
-  fetch("data/results.json").then((r) => r.json()),
-  fetch("data/sessions/PAT.json").then((r) => r.json()),
-]);
+function loadError(msg) {
+  const box = $("load-error");
+  box.textContent = msg;
+  box.classList.remove("hidden");
+}
+// każda sekcja rysuje się osobno: błąd w jednej nie zostawia pustej reszty strony
+function safe(fn) {
+  try {
+    fn();
+  } catch (e) {
+    console.error(e);
+    loadError("Część strony nie wczytała się poprawnie. Odśwież stronę bez pamięci podręcznej (Ctrl+Shift+R lub Cmd+Shift+R).");
+  }
+}
+let R, S;
+try {
+  [R, S] = await Promise.all([
+    fetch(`data/results.json?v=${V}`).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }),
+    fetch(`data/sessions/PAT.json?v=${V}`).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }),
+  ]);
+} catch (e) {
+  loadError("Nie udało się wczytać danych badania. Odśwież stronę za chwilę.");
+  throw e;
+}
 const q1 = R.research.q1, q2 = R.research.q2, q3 = R.research.q3;
 const titleOf = Object.fromEntries(S.trials.map((t) => [t.passage, t.title]));
 const charDeg = S.trials.find((t) => !t.practice).char_deg;
 const SOURCE_PL = S.ai.source === "api" ? "przez API, tak jak w trenerze" : "w trakcie tworzenia projektu, a nie przez API";
 
 // ---------- 1. pytanie: liczby i notka n=1 ----------
-(function hero() {
+safe(function hero() {
   const c = q1.classic_primary;
   const tiles = [
     ["Zgodność oceny AI z ruchem oka", signed(c.rho), `ρ Spearmana, teksty w tempie klasycznym · 95% CI ${ci(c.ci95)}`],
@@ -125,10 +149,10 @@ const SOURCE_PL = S.ai.source === "api" ? "przez API, tak jak w trenerze" : "w t
   }
   setText("n1-note", [["Dane pochodzą z jednej osoby (n=1): to pilotaż, nie rozstrzygnięcie.", "b"],
     " Uczestnikiem był autor projektu. Wyniki pokazują, co da się zmierzyć i gdzie warto szukać dalej, a nie ogólną prawdę o czytaniu."]);
-})();
+});
 
 // ---------- 1a. co z tego może wyniknąć ----------
-(function usefulness() {
+safe(function usefulness() {
   const I = R.implications;
   $("imp-intro").textContent = `Jedna osoba i ${R.events.all_study.texts} krótkich tekstów to za mało, żeby cokolwiek przesądzić. Kilka rzeczy wyszło jednak na tyle wyraźnie, że da się na nich budować.`;
   const items = [
@@ -152,10 +176,10 @@ const SOURCE_PL = S.ai.source === "api" ? "przez API, tak jak w trenerze" : "w t
     p.appendChild(document.createTextNode(body));
     box.appendChild(p);
   }
-})();
+});
 
 // ---------- 2. metoda ----------
-(function method() {
+safe(function method() {
   const study = S.trials.filter((t) => !t.practice);
   const perText = q2.ai.questions / study.filter((t) => t.mode === "ai").length;
   const g = S.geometry;
@@ -168,13 +192,13 @@ const SOURCE_PL = S.ai.source === "api" ? "przez API, tak jak w trenerze" : "w t
     `Oceny trudności i pytania przygotował Claude (${R.meta.ai_model}) ${SOURCE_PL}. `,
     `Dokładność okulografu sprawdzano na krzyżyku wyświetlanym przed każdym tekstem i na tej podstawie poprawiano położenie wzroku; zostaje najwyżej ${num(R.drift.residual_h_max_deg, 2)}° w poziomie, czyli około ${num(R.drift.residual_h_max_deg / charDeg, 1)} litery. Siatka ${R.quality.validation.start.points} punktów nie była używana w analizie.`,
   ]);
-})();
+});
 
 // ---------- 3. Q1: wykres 1 (punkty) ----------
-(function chart1() {
+const drawChart1 = function chart1() {
   const c = q1.classic_primary;
   const pts = R.words.filter((w) => w.mode === "classic" && w.trouble != null);
-  const W = 860, H = 340, m = { l: 52, r: 16, t: 16, b: 46 };
+  const W = widthOf($("chart1")), H = 360, m = { l: 52, r: 16, t: 36, b: 46 };
   const Y0 = -2, Y1 = 3;
   const xs = linear(-0.5, 9.5, m.l, W - m.r), ys = linear(Y0, Y1, H - m.b, m.t);
   const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Wykres punktowy: ocena trudności AI a indeks trudności wzroku" });
@@ -197,7 +221,7 @@ const SOURCE_PL = S.ai.source === "api" ? "przez API, tak jak w trenerze" : "w t
   }
   el("polyline", { points: med.map((d) => `${xs(d.s)},${ys(d.m)}`).join(" "), fill: "none", stroke: css("--series-2"), "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
   for (const d of med) el("circle", { cx: xs(d.s), cy: ys(d.m), r: 4.5, fill: css("--series-2"), stroke: css("--surface-1"), "stroke-width": 2 }, svg);
-  el("text", { x: m.l + 6, y: m.t + 12, fill: css("--text-secondary"), "font-size": 13 }, svg, `ρ = ${signed(c.rho)}  [95% CI ${ci(c.ci95)}]`);
+  el("text", { x: m.l, y: 14, fill: css("--text-secondary"), "font-size": 13 }, svg, `ρ = ${signed(c.rho)}  [95% CI ${ci(c.ci95)}]`);
   // podpowiedź: najbliższy punkt
   const cross = el("line", { y1: m.t, y2: H - m.b, stroke: css("--axis"), "stroke-width": 1, visibility: "hidden" }, svg);
   svg.addEventListener("pointermove", (e) => {
@@ -210,6 +234,7 @@ const SOURCE_PL = S.ai.source === "api" ? "przez API, tak jak w trenerze" : "w t
     showTip(e, `indeks ${signed(best.p.trouble, 2)}`, [`„${best.p.text}” · ${titleOf[best.p.passage]}`, `ocena AI ${best.p.score}/9 · ${best.p.dur_ms} ms na ekranie`]);
   });
   svg.addEventListener("pointerleave", () => { hideTip(); cross.setAttribute("visibility", "hidden"); });
+  $("chart1").textContent = "";
   $("chart1").appendChild(svg);
   legend("c1-legend", [{ color: css("--series-1"), label: "jedno słowo" }, { color: css("--series-2"), label: "mediana dla danej oceny", line: true }]);
   $("c1-sub").textContent = `${c.n_words} słów z ${c.n_sentences} zdań. Indeks: średnia z 4 miar ruchu oka w stałym oknie po pokazaniu słowa (0 = przeciętnie).` +
@@ -220,13 +245,14 @@ const SOURCE_PL = S.ai.source === "api" ? "przez API, tak jak w trenerze" : "w t
     [`Zgodności nie widać: ρ = ${signed(c.rho)} (95% CI ${ci(c.ci95)}, p = ${num(c.p_perm, 2)}).`, "b"],
     ` Po uwzględnieniu długości słowa: ρ = ${signed(c.partial_rho_len)}. Oceny AI w dużej mierze odzwierciedlają długość słowa (ρ = ${signed(c.rho_score_len, 2)}), a oko prawie nie reagowało nawet na długość (ρ = ${signed(c.rho_len_trouble)}).`,
   ]);
-})();
+};
+safe(drawChart1);
 
 // ---------- Q1: wykres 2 (opóźnienie) ----------
-(function chart2() {
+const drawChart2 = function chart2() {
   const T = R.timing_check;
   const sets = [["classic", css("--series-1"), "teksty w tempie klasycznym", -6], ["all", css("--series-2"), "wszystkie teksty", 6]];
-  const W = 860, H = 300, m = { l: 56, r: 120, t: 26, b: 46 };
+  const W = widthOf($("chart2")), H = 300, m = { l: 56, r: W < 560 ? 84 : 120, t: 26, b: 46 };
   const lo = Math.min(...T.lags.map((d) => d.ci95[0])), hi = Math.max(...T.lags.map((d) => d.ci95[1]));
   const Y0 = Math.floor(lo * 20) / 20 - 0.05, Y1 = Math.ceil(hi * 20) / 20 + 0.05;
   const xs = linear(0, 400, m.l + 10, W - m.r - 10), ys = linear(Y0, Y1, H - m.b, m.t);
@@ -259,6 +285,7 @@ const SOURCE_PL = S.ai.source === "api" ? "przez API, tak jak w trenerze" : "w t
     showTip(e, `ρ = ${signed(best.r.rho)}`, [`${best.set === "classic" ? "teksty klasyczne" : "wszystkie teksty"} · okno od ${best.r.lag_ms} ms`, `95% CI ${ci(best.r.ci95)} · p = ${num(best.r.p_perm, 3)} · n = ${best.r.n}`]);
   });
   svg.addEventListener("pointerleave", hideTip);
+  $("chart2").textContent = "";
   $("chart2").appendChild(svg);
   legend("c2-legend", sets.map(([, color, label]) => ({ color, label })));
   $("c2-sub").textContent = `Punkty: ρ; pionowe kreski: 95% przedział ufności. Okno ma zawsze tę samą długość; zmienia się tylko jego początek.`;
@@ -270,10 +297,11 @@ const SOURCE_PL = S.ai.source === "api" ? "przez API, tak jak w trenerze" : "w t
     [`Żaden z ${T.n_tests} testów nie dał wyniku istotnego`, "b"],
     ` (najmniejsze p = ${num(minP, 2)}; próg po korekcie Bonferroniego p < ${num(T.bonferroni_p, 4)}). Ocena AI poprzedniego słowa: ρ = ${signed(sp("i−1").rho)}, dwa słowa wcześniej: ρ = ${signed(sp("i−2").rho)}. To analiza eksploracyjna.`,
   ]);
-})();
+};
+safe(drawChart2);
 
 // ---------- Q1: listy słów ----------
-(function lists() {
+safe(function lists() {
   const L = q1.lists_classic;
   const dur = Object.fromEntries(R.words.map((w) => [`${w.passage}:${w.i}`, w.dur_ms]));
   const groups = [["Zgodne: AI i oko wysoko", L.agree_high], ["AI przeceniło (oko spokojne)", L.ai_overestimated], ["AI nie przewidziało (oko niespokojne)", L.ai_missed]];
@@ -289,11 +317,11 @@ const SOURCE_PL = S.ai.source === "api" ? "przez API, tak jak w trenerze" : "w t
   const missed = L.ai_missed.slice(0, 8).map((w) => dur[`${w.passage}:${w.i}`]).filter(Boolean);
   const mean = missed.reduce((a, b) => a + b, 0) / missed.length;
   $("q1-lists-note").textContent = `AI przeceniało negacje, liczby i nazwy. Słowa „nieprzewidziane” to głównie krótkie słowa funkcyjne, wyświetlane średnio ${Math.round(mean)} ms: okno pomiaru obejmuje wtedy głównie następne słowo, więc to raczej artefakt czasu niż prawdziwa trudność.`;
-})();
+});
 
 // ---------- Q2: wykres 3 ----------
-(function chart3() {
-  const W = 860, H = 280, m = { l: 52, r: 16, t: 26, b: 46 };
+const drawChart3 = function chart3() {
+  const W = widthOf($("chart3")), H = 280, m = { l: 52, r: 16, t: 26, b: 46 };
   const cats = [["classic", "tempo klasyczne"], ["ai", "tempo AI"]];
   const xs = (k) => m.l + ((k + 0.5) * (W - m.l - m.r)) / cats.length, ys = linear(0, 100, H - m.b, m.t);
   const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Odsetek poprawnych odpowiedzi wg trybu tempa" });
@@ -316,6 +344,7 @@ const SOURCE_PL = S.ai.source === "api" ? "przez API, tak jak w trenerze" : "w t
     });
     void b;
   });
+  $("chart3").textContent = "";
   $("chart3").appendChild(svg);
   const perText = q2.ai.questions / Object.keys(q2.ai.per_text).length;
   legend("c3-legend", [{ color: css("--series-1"), label: `wszystkie ${q2.ai.questions} pytań`, square: true }, { color: css("--neutral-mark"), label: `jeden tekst (${perText} pytania)` }]);
@@ -328,12 +357,13 @@ const SOURCE_PL = S.ai.source === "api" ? "przez API, tak jak w trenerze" : "w t
     [`Kierunek sprzyja tempu AI, ale przy tak małej liczbie pytań różnica mieści się w przypadku`, "b"],
     ` (p = ${num(q2.fisher_p_context, 2)}). Średnia ocena trudności była taka sama (${num(q2.ai.rating_mean)} i ${num(q2.classic.rating_mean)}), a wyniki bardzo różnią się między tekstami, więc trudność tekstu miesza się tu z trybem tempa.`,
   ]);
-})();
+};
+safe(drawChart3);
 
 // ---------- Q3: wykres 4 ----------
-(function chart4() {
+const drawChart4 = function chart4() {
   const b = q3.blinks;
-  const W = 860, H = 240, m = { l: 52, r: 16, t: 26, b: 46 };
+  const W = widthOf($("chart4")), H = 240, m = { l: 52, r: 16, t: 26, b: 46 };
   const cats = [["podczas tekstu", b.display_per_min, b.display, b.display_min], ["reszta sesji", b.outside_per_min, b.outside, b.outside_min]];
   const top = Math.ceil(Math.max(b.display_per_min, b.outside_per_min) + 0.5);
   const xs = (k) => m.l + ((k + 0.5) * (W - m.l - m.r)) / 2, ys = linear(0, top, H - m.b, m.t);
@@ -350,6 +380,7 @@ const SOURCE_PL = S.ai.source === "api" ? "przez API, tak jak w trenerze" : "w t
     hit.addEventListener("pointermove", (e) => showTip(e, `${num(rate)} na minutę`, [`${label}: ${n} mrugnięć w ${num(mins, 2)} min`]));
     hit.addEventListener("pointerleave", hideTip);
   });
+  $("chart4").textContent = "";
   $("chart4").appendChild(svg);
   $("c4-sub").textContent = `Za mało mrugnięć (${b.display} i ${b.outside}) na test statystyczny; wynik opisowy.`;
   table("c4-table", ["okres", "mrugnięcia", "minuty", "na minutę"], cats.map(([l, r, n, mi]) => [l, n, num(mi, 2), num(r, 2)]));
@@ -361,10 +392,21 @@ const SOURCE_PL = S.ai.source === "api" ? "przez API, tak jak w trenerze" : "w t
     ph.length ? `, przy słowie „${ph[0].word}” w tekście „${titleOf[ph[0].passage]}” (${MODE[ph[0].mode]}), o ${num(Math.abs(ph[0].amp_h_deg), 1)}° w lewo. ` : ". ",
     `Mrugnięcia były wyraźnie rzadsze, gdy tekst był na ekranie. Nie było też związku między niepokojem oka w zdaniu a błędną odpowiedzią na pytanie o to zdanie (r = ${signed(s.r_pointbiserial, 2)}, ${s.n_questions} pytań).`,
   ]);
-})();
+};
+safe(drawChart4);
+let lastChartW = $("chart1").clientWidth;
+let resizeTimer = null;
+addEventListener("resize", () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    if ($("chart1").clientWidth === lastChartW) return;
+    lastChartW = $("chart1").clientWidth;
+    for (const f of [drawChart1, drawChart2, drawChart3, drawChart4]) safe(f);
+  }, 200);
+});
 
 // ---------- 6. ograniczenia ----------
-(function limits() {
+safe(function limits() {
   const v = R.quality.validation;
   const lim = [
     `Jedna osoba (n=1), która była jednocześnie autorem badania.`,
@@ -375,10 +417,10 @@ const SOURCE_PL = S.ai.source === "api" ? "przez API, tak jak w trenerze" : "w t
     `Dokładność wzroku jest znana tylko w pobliżu środka ekranu (tam pojawiały się wszystkie słowa).`,
   ];
   for (const l of lim) $("limits").appendChild(h("li", l));
-})();
+});
 
 // ---------- 4. odtwarzacz ----------
-(function replay() {
+safe(function replay() {
   const sel = $("r-trial"), stage = $("r-stage"), wordEl = $("r-word"), fixEl = $("r-fix");
   S.trials.forEach((t, k) => {
     const o = h("option", t.practice ? `${t.title} (trening)` : `${t.title}: ${MODE[t.mode]}`);
@@ -392,11 +434,15 @@ const SOURCE_PL = S.ai.source === "api" ? "przez API, tak jak w trenerze" : "w t
     { color: css("--series-2"), label: "sakkada (wyżej: fantomowa regresja)", line: true },
   ]);
   // szerokość litery w px (czcionka o stałej szerokości)
-  const probe = h("span", "0000000000");
-  probe.style.cssText = "position:absolute;visibility:hidden;white-space:pre;font:500 52px var(--mono)";
-  stage.appendChild(probe);
-  let letterPx = probe.getBoundingClientRect().width / 10;
-  probe.remove();
+  const measureLetter = () => {
+    const pr = h("span", "0000000000");
+    pr.style.cssText = `position:absolute;visibility:hidden;white-space:pre;font:500 ${getComputedStyle(wordEl).fontSize} var(--mono)`;
+    stage.appendChild(pr);
+    const w = pr.getBoundingClientRect().width / 10;
+    pr.remove();
+    return w;
+  };
+  let letterPx = measureLetter();
 
   const st = { tr: null, t: 0, playing: false, speed: 0.5, last: 0 };
   const trail = [];
@@ -405,12 +451,14 @@ const SOURCE_PL = S.ai.source === "api" ? "przez API, tak jak w trenerze" : "w t
   for (let k = 0; k < 10; k++) { const d = h("div", null, "trail"); d.style.opacity = String(0.05 + k * 0.04); stage.appendChild(d); trail.push(d); }
 
   const svg = $("timeline");
-  const W = 860, H = 160, m = { l: 8, r: 8, t: 8, b: 26 };
-  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  let W = widthOf(svg.parentElement);
+  const H = 160, m = { l: 8, r: 8, t: 8, b: 26 };
   let xs = () => 0, playhead;
 
   function drawTimeline() {
     svg.textContent = "";
+    W = widthOf(svg.parentElement);
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
     const tr = st.tr;
     xs = linear(0, tr.duration_ms, m.l, W - m.r);
     const base = 76, hmax = 60;
@@ -429,7 +477,8 @@ const SOURCE_PL = S.ai.source === "api" ? "przez API, tak jak w trenerze" : "w t
         el("text", { x, y: base + 58, "text-anchor": "middle", fill: css("--text-secondary"), "font-size": 11 }, svg, "fantomowa regresja");
       }
     }
-    for (let s = 0; s * 1000 <= tr.duration_ms; s += 2) el("text", { x: xs(s * 1000), y: H - 6, "text-anchor": "middle", fill: css("--text-muted"), "font-size": 11 }, svg, `${s} s`);
+    const stepS = W < 560 ? 4 : 2;
+    for (let s = 0; s * 1000 <= tr.duration_ms; s += stepS) el("text", { x: xs(s * 1000), y: H - 6, "text-anchor": "middle", fill: css("--text-muted"), "font-size": 11 }, svg, `${s} s`);
     playhead = el("line", { y1: m.t, y2: base + 36, stroke: css("--text-primary"), "stroke-width": 1 }, svg);
   }
 
@@ -497,7 +546,7 @@ const SOURCE_PL = S.ai.source === "api" ? "przez API, tak jak w trenerze" : "w t
   function load(k) {
     setPlaying(false);
     st.tr = S.trials[k];
-    st.t = 0;
+    st.t = st.tr.words.length ? st.tr.words[0].on_ms : 0; // od razu pokaż pierwsze słowo
     drawTimeline();
     const ul = $("r-answers");
     ul.textContent = "";
@@ -524,12 +573,9 @@ const SOURCE_PL = S.ai.source === "api" ? "przez API, tak jak w trenerze" : "w t
   $("r-speed").onchange = (e) => (st.speed = Number(e.target.value));
   sel.onchange = () => load(Number(sel.value));
   addEventListener("resize", () => {
-    const pr = h("span", "0000000000");
-    pr.style.cssText = probe.style.cssText;
-    stage.appendChild(pr);
-    letterPx = pr.getBoundingClientRect().width / 10;
-    pr.remove();
+    letterPx = measureLetter();
+    drawTimeline();
     render();
   });
   load(Number(sel.value));
-})();
+});

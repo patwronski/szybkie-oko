@@ -24,6 +24,8 @@
     header { padding-top: 22px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; }
     header a { font-size: 14px; }
     main { display: grid; gap: 22px; padding-bottom: 40px; }
+    main > *, .panel, .chart, .imp > *, .words > * { min-width: 0; }
+    .chart svg { max-width: 100%; }
     footer { padding-bottom: 40px; }
     h1 { font-size: 34px; line-height: 1.2; margin: 18px 0 6px; }
     h2 { font-size: 22px; margin: 0 0 10px; }
@@ -68,7 +70,7 @@
     /* odtwarzacz */
     .replay-controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 10px 0; }
     .replay-stage { position: relative; height: 200px; background: #0e0f12; border-radius: 10px; overflow: hidden; }
-    .replay-stage .word { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); font-size: 52px; }
+    .replay-stage .word { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); font-size: clamp(26px, 7vw, 52px); }
     .replay-stage .fix { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font: 300 40px var(--mono); color: var(--text-muted); }
     .replay-stage .tick { position: absolute; left: 50%; width: 2px; height: 14px; background: var(--grid); transform: translateX(-1px); }
     .replay-stage .gdot { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--series-1); box-shadow: 0 0 0 2px #0e0f12; }
@@ -92,6 +94,7 @@
   <section>
     <h1>Czy AI wie, gdzie potknie się oko?</h1>
     <p class="lead">Pilotażowe badanie okulograficzne tunelowej prezentacji wzrokowej: tekst wyświetlany słowo po słowie w jednym miejscu ekranu, w tempie ustalanym przez Claude (Anthropic).</p>
+    <div class="note hidden" id="load-error" role="alert"></div>
     <div class="tiles" id="tiles"></div>
     <div class="note" id="n1-note"></div>
   </section>
@@ -216,6 +219,6 @@
 <footer class="muted small">Szybkie Oko · tunelowa prezentacja wzrokowa po polsku · pilotaż n=1 · liczby na tej stronie pochodzą z <code>data/results.json</code>.</footer>
 
 <div class="tooltip hidden" id="tooltip" role="status"></div>
-<script type="module" src="src/study.js"></script>
+<script type="module" src="src/study.js?v=3"></script>
 </body>
 </html>
