@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Szybkie Oko — tunelowa prezentacja wzrokowa po polsku z AI</title>
+  <meta name="description" content="Trener szybkiego czytania metodą tunelowej prezentacji wzrokowej, po polsku. Claude przewiduje, gdzie się potkniesz, i daje tam więcej czasu.">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    header, main { max-width: 900px; margin: 0 auto; padding: 0 20px; }
+    header { display: flex; justify-content: space-between; align-items: center; padding-top: 24px; gap: 12px; flex-wrap: wrap; }
+    header h1 { margin: 0; font-size: 26px; }
+    header h1 b { color: var(--accent); }
+    main { display: grid; gap: 16px; padding-bottom: 60px; }
+    h2 { font-size: 18px; margin: 0 0 10px; }
+    .stage { min-height: 300px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+    .stat b { display: block; font-size: 30px; }
+    dialog { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 12px; max-width: 560px; }
+    dialog::backdrop { background: rgba(0,0,0,.6); }
+    input[type=range] { width: 220px; }
+    .seg label { padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+    .seg input { display: none; }
+    .seg input:checked + span { color: var(--accent); font-weight: 600; }
+  </style>
+</head>
+<body>
+<header>
+  <h1>Szybkie <b>Oko</b> <span class="muted small">tunelowa prezentacja wzrokowa po polsku, tempo z AI</span></h1>
+  <nav class="row">
+    <a href="study.html">Badanie: czy AI wie, gdzie potknie się oko?</a>
+    <button id="ai-settings">⚙ AI: <span id="ai-state">demo</span></button>
+  </nav>
+</header>
+
+<main>
+  <section class="panel">
+    <h2>1. Tekst</h2>
+    <div class="row">
+      <select id="text-select"></select>
+      <span id="text-info" class="muted small"></span>
+    </div>
+    <div id="custom" class="hidden" style="margin-top:12px">
+      <textarea id="custom-text" placeholder="Wklej polski tekst (najlepiej 80–400 słów)…"></textarea>
+      <div class="row" style="margin-top:8px">
+        <button id="analyze" class="primary">Analizuj z AI</button>
+        <span id="analyze-status" class="muted small"></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>2. Tempo</h2>
+    <div class="row">
+      <label class="row">Tempo <input id="wpm" type="range" min="150" max="900" step="25" value="400"> <b id="wpm-val">400</b> słów/min</label>
+    </div>
+    <div class="row seg" style="margin-top:10px">
+      <label><input type="radio" name="mode" value="ai" checked><span>Tempo AI</span></label>
+      <label><input type="radio" name="mode" value="classic"><span>Tempo klasyczne</span></label>
+      <span class="muted small">Tempo AI: Claude ocenia trudność każdego słowa; trudne słowa trwają dłużej, łatwe krócej — średnie tempo bez zmian.</span>
+    </div>
+  </section>
+
+  <section>
+    <div id="stage" class="stage">
+      <div class="reticle top"></div><div class="reticle bottom"></div>
+      <div id="word" class="word"><span class="l"></span><span class="p">▶</span><span class="r"></span></div>
+      <div id="overlay" class="overlay-msg hidden"></div>
+      <div id="progress" class="progress" style="width:0"></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button id="start" class="primary">Start <span class="muted">(spacja)</span></button>
+      <button id="fullscreen">Pełny ekran</button>
+      <span class="muted small">Spacja: pauza / wznów · Esc: stop</span>
+    </div>
+  </section>
+
+  <section id="gaze-panel" class="panel hidden">
+    <h2>Tryb adaptacyjny (eye-tracker)</h2>
+    <div class="row"><span id="gaze-status" class="pill bad">niepołączony</span>
+      <label><input type="checkbox" id="g-blink" checked> pauza przy mrugnięciu (powtórz słowo)</label>
+      <label><input type="checkbox" id="g-away" checked> pauza, gdy odwrócisz wzrok</label>
+      <label><input type="checkbox" id="g-regress"> próba regresji → cofnij zdanie</label>
+      <label><input type="checkbox" id="g-dot"> pokaż punkt wzroku</label>
+    </div>
+    <p id="gaze-counts" class="muted small"></p>
+  </section>
+
+  <section id="quiz" class="panel hidden"></section>
+
+  <section id="results" class="panel hidden">
+    <h2>Wynik</h2>
+    <div class="stats">
+      <div class="stat"><span class="muted small">Rozumienie</span><b id="r-score">–</b></div>
+      <div class="stat"><span class="muted small">Tempo ustawione</span><b id="r-wpm">–</b></div>
+      <div class="stat"><span class="muted small">Tempo zmierzone</span><b id="r-measured">–</b><span class="muted small">słowa / faktyczny czas wyświetlania</span></div>
+      <div class="stat"><span class="muted small">Efektywne tempo</span><b id="r-eff">–</b><span class="muted small">tempo zmierzone × rozumienie</span></div>
+    </div>
+    <h2 style="margin-top:18px">Co AI uznało za trudne</h2>
+    <div class="legend muted"><span>łatwe</span><span id="legend"></span><span>trudne</span> <span>· obramowane = oznaczone przez AI (najedź, by zobaczyć powód)</span></div>
+    <p id="heat" class="heat"></p>
+  </section>
+
+  <footer class="muted small">
+    Szybkie Oko · tunelowa prezentacja wzrokowa z tempem sterowanym przez Claude (Anthropic). Kod i dane: otwarte.
+    Bez klucza API strona działa w trybie demo na wcześniej przeliczonych tekstach.
+  </footer>
+</main>
+
+<dialog id="key-dialog">
+  <h2>Ustawienia AI</h2>
+  <p>Do analizy własnych tekstów (mapa trudności i quiz) potrzebny jest Twój klucz API Anthropic.</p>
+  <ul class="small muted">
+    <li>Klucz jest zapisywany tylko w tej przeglądarce (localStorage) i wysyłany wyłącznie do api.anthropic.com.</li>
+    <li>Ta strona nie ma serwera — nikt poza Anthropic nie widzi klucza ani tekstu.</li>
+    <li>Koszt: ok. $0,05 za analizę tekstu ~150 słów (model Claude Opus 5.5).</li>
+    <li>Na komputerze współdzielonym usuń klucz po użyciu.</li>
+  </ul>
+  <input id="key-input" type="password" placeholder="sk-ant-…" style="width:100%">
+  <div class="row" style="margin-top:12px; justify-content:flex-end">
+    <button id="key-remove">Usuń klucz</button>
+    <button id="key-cancel">Anuluj</button>
+    <button id="key-save" class="primary">Zapisz</button>
+  </div>
+</dialog>
+
+<div id="dot" class="gaze-dot hidden"></div>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>
