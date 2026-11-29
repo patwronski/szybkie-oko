@@ -1,0 +1,202 @@
+{
+  "_about": "Wyniki AI napisane w sesji Claude Code (claude-opus-5-5) według reguł z src/ai-core.js (DIFFICULTY_SYSTEM, QUIZ_SYSTEM). 'scores' = jeden ciąg cyfr 0–9 na zdanie, cyfra na słowo. Scalane do data/texts.json przez tools/merge_session_ai.mjs. Do zastąpienia wynikami z API: node tools/precompute.mjs --force.",
+  "model": "claude-opus-5-5",
+  "texts": {
+    "trening": {
+      "scores": ["00214", "23021301222", "204305333", "123022", "1320335301302", "122043"],
+      "flags": [],
+      "quiz": [
+        {"question": "Na którą literę należy patrzeć podczas czytania?", "options": ["Na czerwoną", "Na pierwszą literę słowa", "Na ostatnią literę słowa", "Na pogrubioną"], "correct": 0, "sentence_id": 2, "explanation": "Tekst mówi: „Patrz na czerwoną literę”."},
+        {"question": "Gdzie pojawiają się kolejne słowa?", "options": ["Jedno pod drugim w kolumnie", "W tym samym miejscu ekranu", "W losowych miejscach ekranu", "Na dole ekranu"], "correct": 1, "sentence_id": 1, "explanation": "Słowa pojawiają się jedno po drugim w tym samym miejscu ekranu."},
+        {"question": "Co nastąpi po tekście?", "options": ["Kolejny tekst", "Przerwa", "Kilka pytań", "Kalibracja"], "correct": 2, "sentence_id": 3, "explanation": "Tekst zapowiada: „Po tekście odpowiesz na kilka pytań”."},
+        {"question": "Co tekst mówi o zbyt szybkim tempie?", "options": ["Należy przerwać zadanie", "Trzeba zgłosić to badaczowi", "Że tempo zostanie zmniejszone", "Że to normalne na początku"], "correct": 3, "sentence_id": 4, "explanation": "Tekst uspokaja, że zbyt szybkie tempo to normalne na początku."}
+      ]
+    },
+    "wisla": {
+      "scores": ["30522", "328300420311", "132006403632423505740023", "2303030204235044", "4471225", "140126262223707", "2173340210608153045", "63054646203", "172254314333", "12450361025"],
+      "flags": [
+        {"i": 7, "reason": "liczba", "note": "dokładna długość rzeki"},
+        {"i": 35, "reason": "nazwa_własna", "note": "zdrobniała nazwa potoku"},
+        {"i": 59, "reason": "negacja", "note": "odwraca oczekiwanie: rzeka niespokojna"},
+        {"i": 69, "reason": "negacja", "note": "koryto nieuregulowane"},
+        {"i": 76, "reason": "rzadkie", "note": "łacha: piaszczysta mielizna"},
+        {"i": 78, "reason": "rzadkie", "note": "termin hydrologiczny"},
+        {"i": 81, "reason": "fleksja", "note": "długi zaprzeczony imiesłów"},
+        {"i": 91, "reason": "rzadkie", "note": "rzadka nazwa ptaka"},
+        {"i": 98, "reason": "rzadkie", "note": "nazwa specjalistów"},
+        {"i": 110, "reason": "rzadkie", "note": "wezbranie: rzadkie słowo, dopełniacz"}
+      ],
+      "quiz": [
+        {"question": "Ile kilometrów liczy Wisła według tekstu?", "options": ["Około 1147", "Około 974", "Około 1047", "Około 1074"], "correct": 2, "sentence_id": 1, "explanation": "Tekst podaje, że Wisła liczy około 1047 kilometrów."},
+        {"question": "Gdzie znajdują się źródła Wisły?", "options": ["W Tatrach, na stokach Kasprowego Wierchu", "W Beskidzie Śląskim, na stokach Baraniej Góry", "W Bieszczadach, na stokach Tarnicy", "W Sudetach, na stokach Śnieżki"], "correct": 1, "sentence_id": 2, "explanation": "Źródła Wisły leżą w Beskidzie Śląskim, na stokach Baraniej Góry."},
+        {"question": "Dlaczego Wisła tworzy liczne wyspy i łachy?", "options": ["Bo w wielu miejscach jej koryto nie zostało uregulowane", "Bo niesie dużo kamieni z gór", "Bo jej koryto pogłębiono dla żeglugi", "Bo wpada do niej wiele dopływów"], "correct": 0, "sentence_id": 5, "explanation": "Nieuregulowane koryto sprawia, że rzeka tworzy wyspy, łachy i starorzecza."},
+        {"question": "Czemu sprzeciwia się część ekologów?", "options": ["Budowie betonowych nabrzeży w Warszawie", "Osuszaniu terenów zalewowych", "Ochronie gniazd rybitw", "Planom pogłębiania rzeki na potrzeby żeglugi"], "correct": 3, "sentence_id": 9, "explanation": "Ostatnie zdanie mówi o sprzeciwie wobec pogłębiania rzeki dla żeglugi."}
+      ]
+    },
+    "pszczoly": {
+      "scores": ["2313424731202", "030520643", "1720420342631304", "12242283333711440213", "4554736243154", "2375206", "2122344571071201223", "1103424742451606", "320630122032363311"],
+      "flags": [
+        {"i": 7, "reason": "negacja", "note": "pszczoła dzieli się informacją"},
+        {"i": 19, "reason": "rzadkie", "note": "plaster w znaczeniu pszczelim"},
+        {"i": 23, "reason": "wieloznaczność", "note": "pożytek = źródło pokarmu"},
+        {"i": 32, "reason": "liczba", "note": "przybliżona odległość"},
+        {"i": 44, "reason": "rzadkie", "note": "nazwa tańca, rzadkie słowo"},
+        {"i": 49, "reason": "rzadkie", "note": "termin anatomiczny"},
+        {"i": 62, "reason": "kluczowe", "note": "punkt odniesienia kąta"},
+        {"i": 64, "reason": "fleksja", "note": "rzadka forma celownika"},
+        {"i": 73, "reason": "fleksja", "note": "rzeczownik odczasownikowy"},
+        {"i": 77, "reason": "kluczowe", "note": "co koduje czas tańca"},
+        {"i": 86, "reason": "nazwa_własna", "note": "obce nazwisko"},
+        {"i": 89, "reason": "liczba", "note": "rok nagrody"},
+        {"i": 104, "reason": "negacja", "note": "robotnice nie oglądają tańca"},
+        {"i": 116, "reason": "rzadkie", "note": "nieoczekiwane narzędzie badań"},
+        {"i": 126, "reason": "negacja", "note": "zastrzeżenie: nie zawsze trafiają"}
+      ],
+      "quiz": [
+        {"question": "Co robi pszczoła, która znajdzie obfite źródło nektaru?", "options": ["Zachowuje tę informację dla siebie", "Dzieli się tą informacją z innymi", "Wraca do niego sama wielokrotnie", "Oznacza je zapachem"], "correct": 1, "sentence_id": 0, "explanation": "Tekst mówi, że pszczoła nie zachowuje tej informacji dla siebie, tylko przekazuje ją tańcem."},
+        {"question": "Co robi pszczoła, gdy pożytek jest blisko ula?", "options": ["Krąży w kółko", "Wykonuje taniec wywijany", "Biegnie zygzakiem", "Drży w miejscu"], "correct": 0, "sentence_id": 2, "explanation": "Przy bliskim pożytku pszczoła krąży w kółko."},
+        {"question": "O czym informuje czas trwania wywijania?", "options": ["O kierunku lotu", "O ilości nektaru", "O odległości", "O porze dnia"], "correct": 2, "sentence_id": 5, "explanation": "Czas trwania wywijania informuje o odległości."},
+        {"question": "Jak robotnice w ciemnym ulu odbierają taniec?", "options": ["Oglądają go w świetle wpadającym do ula", "Wyczuwają zapach tancerki", "Słyszą brzęczenie skrzydeł", "Odczytują go dotykiem i drganiami"], "correct": 3, "sentence_id": 7, "explanation": "Robotnice nie oglądają tańca, lecz odczytują go dotykiem i drganiami."}
+      ]
+    },
+    "kopernik": {
+      "scores": ["221007103", "20201025506123037", "23220443605", "361143", "2013357022406012373427", "13225642040710214", "12017431444101343", "424127231612723435", "323115303217"],
+      "flags": [
+        {"i": 5, "reason": "liczba", "note": "rok urodzenia"},
+        {"i": 25, "reason": "rzadkie", "note": "termin prawniczo-kościelny"},
+        {"i": 34, "reason": "rzadkie", "note": "funkcja kościelna"},
+        {"i": 38, "reason": "negacja", "note": "astronomia nie jedynym zajęciem"},
+        {"i": 49, "reason": "rzadkie", "note": "kapituła: rzadkie słowo"},
+        {"i": 60, "reason": "kluczowe", "note": "istota prawa o monecie"},
+        {"i": 64, "reason": "składnia", "note": "elipsa: gorszy (pieniądz)"},
+        {"i": 76, "reason": "liczba", "note": "rok wydania i śmierci"},
+        {"i": 86, "reason": "negacja", "note": "odwraca obraz świata"},
+        {"i": 104, "reason": "negacja", "note": "model nie od razu lepszy"},
+        {"i": 111, "reason": "nazwa_własna", "note": "obce imię, dopełniacz"},
+        {"i": 128, "reason": "rzadkie", "note": "termin geometryczny"}
+      ],
+      "quiz": [
+        {"question": "Gdzie i kiedy urodził się Kopernik?", "options": ["W Krakowie w 1473 roku", "W Toruniu w 1473 roku", "W Toruniu w 1543 roku", "We Fromborku w 1473 roku"], "correct": 1, "sentence_id": 0, "explanation": "Kopernik urodził się w 1473 roku w Toruniu."},
+        {"question": "Jaki doktorat uzyskał Kopernik?", "options": ["Z medycyny", "Z astronomii", "Z prawa kanonicznego", "Z filozofii"], "correct": 2, "sentence_id": 1, "explanation": "W Ferrarze uzyskał doktorat z prawa kanonicznego."},
+        {"question": "Czego dotyczył traktat Kopernika o monecie?", "options": ["Wypierania dobrego pieniądza przez gorszy", "Bicia monet ze srebra z Warmii", "Wartości złota w stosunku do srebra", "Podatków pobieranych przez kapitułę"], "correct": 0, "sentence_id": 4, "explanation": "W traktacie opisał zjawisko wypierania dobrego pieniądza przez gorszy."},
+        {"question": "Dlaczego model Kopernika nie był od razu dokładniejszy od systemu Ptolemeusza?", "options": ["Bo umieszczał Ziemię w centrum", "Bo pomijał Księżyc", "Bo opierał się na błędnych pomiarach", "Bo zakładał orbity idealnie kołowe"], "correct": 3, "sentence_id": 7, "explanation": "Model zakładał orbity idealnie kołowe, a nie eliptyczne."}
+      ]
+    },
+    "sen": {
+      "scores": ["12274022152512", "22002502122272", "013503280270120225312422", "2102536623033226353508", "010332142132241326201227", "4205272031521323343", "12603750533523144"],
+      "flags": [
+        {"i": 3, "reason": "negacja", "note": "mózg nie odpoczywa"},
+        {"i": 26, "reason": "liczba", "note": "półtorej: nietypowy liczebnik"},
+        {"i": 35, "reason": "rzadkie", "note": "termin specjalistyczny"},
+        {"i": 38, "reason": "rzadkie", "note": "skrót angielski"},
+        {"i": 58, "reason": "fleksja", "note": "rzeczownik odczasownikowy, celownik"},
+        {"i": 59, "reason": "wieloznaczność", "note": "wiadomości = wiedza, nie newsy"},
+        {"i": 67, "reason": "kluczowe", "note": "kontrast dwóch faz snu"},
+        {"i": 73, "reason": "rzadkie", "note": "termin psychologiczny"},
+        {"i": 91, "reason": "składnia", "note": "ci: druga grupa badanych"},
+        {"i": 97, "reason": "kluczowe", "note": "rozstrzyga porównanie grup"},
+        {"i": 103, "reason": "negacja", "note": "wydaje się niegroźne"},
+        {"i": 119, "reason": "rzadkie", "note": "potoczne słowo złożone"},
+        {"i": 122, "reason": "negacja", "note": "odsypianie nie wystarcza"}
+      ],
+      "quiz": [
+        {"question": "Ile mniej więcej trwa jeden cykl snu?", "options": ["Pół godziny", "Godzinę", "Półtorej godziny", "Dwie i pół godziny"], "correct": 2, "sentence_id": 1, "explanation": "Każdy cykl trwa mniej więcej półtorej godziny."},
+        {"question": "Co według badaczy wspiera faza REM?", "options": ["Utrwalanie faktów i słów", "Pamięć emocjonalną i proceduralną", "Regenerację mięśni", "Wyłącznie marzenia senne"], "correct": 1, "sentence_id": 3, "explanation": "Faza REM wspiera raczej pamięć emocjonalną i proceduralną."},
+        {"question": "Kto w eksperymencie przypominał sobie więcej słów?", "options": ["Osoby, które przespały noc po nauce", "Osoby, które czuwały po nauce", "Obie grupy tyle samo", "Osoby, które uczyły się rano"], "correct": 0, "sentence_id": 4, "explanation": "Uczestnicy, którzy przespali noc, przypominali sobie więcej niż czuwający."},
+        {"question": "Co tekst mówi o odsypianiu w weekend?", "options": ["Całkowicie usuwa skutki niedoboru snu", "Pogarsza koncentrację", "Jest skuteczniejsze niż regularny sen", "Nie odwraca w pełni wszystkich skutków niedoboru snu"], "correct": 3, "sentence_id": 6, "explanation": "Odsypianie w weekend nie odwraca w pełni wszystkich skutków niedoboru snu."}
+      ]
+    },
+    "zakwas": {
+      "scores": ["20423431044", "3042010170431335", "12320262652225022022", "2324061344232", "3314532123", "331224526211334", "02253146", "3245156851660407", "3231230234410202"],
+      "flags": [
+        {"i": 19, "reason": "rzadkie", "note": "namnażać się: rzadki czasownik"},
+        {"i": 33, "reason": "liczba", "note": "czas zakładania zakwasu"},
+        {"i": 35, "reason": "rzadkie", "note": "nietypowe użycie słowa"},
+        {"i": 52, "reason": "rzadkie", "note": "drugi rodzaj kwasu"},
+        {"i": 78, "reason": "kluczowe", "note": "na co działa kwas"},
+        {"i": 92, "reason": "kluczowe", "note": "wzmocnienie: wręcz niezbędny"},
+        {"i": 99, "reason": "fleksja", "note": "rzeczownik odczasownikowy"},
+        {"i": 100, "reason": "fleksja", "note": "długi tryb przypuszczający"},
+        {"i": 103, "reason": "rzadkie", "note": "miąższ chleba"},
+        {"i": 104, "reason": "fleksja", "note": "tryb przypuszczający"},
+        {"i": 108, "reason": "rzadkie", "note": "potoczny termin piekarski"}
+      ],
+      "quiz": [
+        {"question": "Co namnaża się w zakwasie?", "options": ["Drożdże piekarskie i pleśń", "Dzikie drożdże i bakterie kwasu mlekowego", "Wyłącznie bakterie octowe", "Enzymy rozkładające skrobię"], "correct": 1, "sentence_id": 1, "explanation": "W zakwasie namnażają się dzikie drożdże oraz bakterie kwasu mlekowego."},
+        {"question": "Jak długo, według tekstu, zakłada się zakwas?", "options": ["Około pięciu dni", "Około dwóch dni", "Około dwóch tygodni", "Jedną noc"], "correct": 0, "sentence_id": 2, "explanation": "Kulturę dokarmia się przez około pięć dni."},
+        {"question": "Jaką dodatkową zaletę ma kwaśne środowisko?", "options": ["Przyspiesza wyrastanie ciasta", "Zwiększa ilość dwutlenku węgla", "Hamuje rozwój pleśni", "Rozkłada skrobię"], "correct": 2, "sentence_id": 5, "explanation": "Kwaśne środowisko hamuje rozwój pleśni."},
+        {"question": "Co działoby się z miąższem chleba żytniego bez zakwaszenia?", "options": ["Byłby suchy i kruchy", "Szybko by pleśniał", "Nie miałby smaku", "Stawałby się klejący i zakalcowaty"], "correct": 3, "sentence_id": 7, "explanation": "Bez zakwaszenia enzymy rozkładałyby skrobię, a miąższ stawałby się klejący i zakalcowaty."}
+      ]
+    },
+    "rower": {
+      "scores": ["182207207132336", "3624", "42033040312302334", "32046232523153", "234343453543224", "127214502334", "320260277123232035043", "235312332", "32017154", "32562430"],
+      "flags": [
+        {"i": 1, "reason": "rzadkie", "note": "protoplasta: rzadkie słowo"},
+        {"i": 5, "reason": "wieloznaczność", "note": "dziś drezyna to wózek kolejowy"},
+        {"i": 8, "reason": "liczba", "note": "rok wynalazku"},
+        {"i": 14, "reason": "nazwa_własna", "note": "obce nazwisko"},
+        {"i": 16, "reason": "negacja", "note": "brak pedałów"},
+        {"i": 40, "reason": "liczba", "note": "przybliżony czas"},
+        {"i": 67, "reason": "rzadkie", "note": "historyczna nazwa pojazdu"},
+        {"i": 81, "reason": "wieloznaczność", "note": "nazwa typu roweru"},
+        {"i": 84, "reason": "liczba", "note": "długi liczebnik porządkowy"},
+        {"i": 85, "reason": "liczba", "note": "liczba rzymska"},
+        {"i": 111, "reason": "negacja", "note": "nie tylko zabawka"},
+        {"i": 118, "reason": "fleksja", "note": "długi zaprzeczony imiesłów"}
+      ],
+      "quiz": [
+        {"question": "Kto i kiedy skonstruował drezynę?", "options": ["Karl Drais w 1817 roku", "Karl Benz w 1817 roku", "Karl Drais w 1871 roku", "Pierre Michaux w 1817 roku"], "correct": 0, "sentence_id": 0, "explanation": "Drezynę skonstruował w 1817 roku niemiecki wynalazca Karl Drais."},
+        {"question": "Czego nie miała drezyna?", "options": ["Kierownicy", "Siodełka", "Pedałów", "Drewnianej ramy"], "correct": 2, "sentence_id": 1, "explanation": "Tekst mówi: „Pojazd nie miał pedałów”."},
+        {"question": "Dlaczego powiększano przednie koło?", "options": ["Żeby rower był stabilniejszy", "Bo jeden obrót pedałów oznaczał jeden obrót koła", "Żeby łatwiej było wsiadać", "Bo tak wymagały przepisy"], "correct": 1, "sentence_id": 4, "explanation": "Jeden obrót pedałów oznaczał jeden obrót koła, więc większe koło dawało większą prędkość."},
+        {"question": "Czym wyróżniał się rower bezpieczny?", "options": ["Wysokim przednim kołem", "Napędem na przednie koło", "Drewnianymi kołami bez opon", "Dwoma kołami podobnej wielkości i napędem łańcuchowym na tylne koło"], "correct": 3, "sentence_id": 6, "explanation": "Rower bezpieczny miał dwa koła podobnej wielkości i napęd łańcuchowy na tylne koło."}
+      ]
+    },
+    "bociany": {
+      "scores": ["22002234", "30001156631242133", "113203505043126", "40320416202233763", "1431372344316313", "14243157216", "220230303130132122", "41673440373", "1441160520163022024"],
+      "flags": [
+        {"i": 15, "reason": "liczba", "note": "przybliżona liczba par"},
+        {"i": 16, "reason": "liczba", "note": "rząd wielkości"},
+        {"i": 39, "reason": "kluczowe", "note": "zaskakująco wczesny odlot"},
+        {"i": 47, "reason": "kluczowe", "note": "zasięg zimowisk"},
+        {"i": 54, "reason": "liczba", "note": "długość przelotu"},
+        {"i": 55, "reason": "liczba", "note": "rząd wielkości"},
+        {"i": 62, "reason": "rzadkie", "note": "akwen: rzadkie słowo"},
+        {"i": 69, "reason": "negacja", "note": "prądy nie powstają nad wodą"},
+        {"i": 80, "reason": "nazwa_własna", "note": "obca nazwa cieśniny"},
+        {"i": 83, "reason": "fleksja", "note": "nazwa własna w narzędniku"},
+        {"i": 104, "reason": "składnia", "note": "niemal łagodzi negację"},
+        {"i": 105, "reason": "negacja", "note": "bociany prawie nieme"},
+        {"i": 111, "reason": "rzadkie", "note": "klekot: rzadki imiesłów"},
+        {"i": 118, "reason": "kluczowe", "note": "przyczyna spadku liczebności"},
+        {"i": 124, "reason": "rzadkie", "note": "żerować: rzadki czasownik"}
+      ],
+      "quiz": [
+        {"question": "Kiedy bociany odlatują z Polski?", "options": ["Pod koniec sierpnia", "W połowie października", "Na przełomie marca i kwietnia", "Na początku lipca"], "correct": 0, "sentence_id": 2, "explanation": "Bociany odlatują już pod koniec sierpnia."},
+        {"question": "Dlaczego bociany unikają lotu nad szerokimi akwenami?", "options": ["Bo nad wodą jest za zimno", "Bo nad wodą nie powstają ciepłe prądy powietrza", "Bo nad morzem polują na nie drapieżniki", "Bo nad wodą nie mogą się żywić"], "correct": 1, "sentence_id": 4, "explanation": "Bociany wykorzystują ciepłe prądy powietrza, które nie powstają nad wodą."},
+        {"question": "Którędy bociany omijają Morze Śródziemne?", "options": ["Przez Sycylię albo Maltę", "Przez Kretę albo Cypr", "Nad Bosforem albo nad Gibraltarem", "Przez Sardynię albo Korsykę"], "correct": 2, "sentence_id": 5, "explanation": "Bociany lecą nad cieśniną Bosfor albo nad Gibraltarem."},
+        {"question": "Jak porozumiewają się dorosłe bociany?", "options": ["Głośnym krzykiem", "Gwiżdżąc", "Machając skrzydłami", "Klekocząc dziobem"], "correct": 3, "sentence_id": 7, "explanation": "Dorosłe bociany niemal nie wydają głosu i porozumiewają się, klekocząc dziobem."}
+      ]
+    },
+    "bursztyn": {
+      "scores": ["22064212026326622", "3405424022015", "2435208", "020341223164323", "10404005221423102", "7432302143", "233082253103", "24034326023230336", "141132023322044245"],
+      "flags": [
+        {"i": 3, "reason": "fleksja", "note": "imiesłów przymiotnikowy"},
+        {"i": 10, "reason": "fleksja", "note": "długi imiesłów czynny"},
+        {"i": 13, "reason": "liczba", "note": "przybliżony wiek"},
+        {"i": 14, "reason": "liczba", "note": "rząd wielkości"},
+        {"i": 36, "reason": "rzadkie", "note": "termin specjalistyczny"},
+        {"i": 47, "reason": "negacja", "note": "brak innych śladów"},
+        {"i": 69, "reason": "negacja", "note": "nie każdy kamień to bursztyn"},
+        {"i": 83, "reason": "rzadkie", "note": "kopal: bardzo rzadkie słowo"},
+        {"i": 98, "reason": "kluczowe", "note": "wynik testu dla bursztynu"},
+        {"i": 107, "reason": "kluczowe", "note": "kontrast: szkło tonie"}
+      ],
+      "quiz": [
+        {"question": "Jak nazywa się zachowane w bursztynie okruchy?", "options": ["Inkluzjami", "Kopalami", "Konkrecjami", "Skamielinami"], "correct": 0, "sentence_id": 2, "explanation": "Zachowane wewnątrz okruchy nazywa się inkluzjami."},
+        {"question": "Dlaczego morze wyrzuca bursztyn na plaże?", "options": ["Bo jest ciężki i toczy się po dnie", "Bo jest lekki i unosi się w słonej wodzie", "Bo przyciągają go prądy z rzek", "Bo rozpuszcza się w wodzie"], "correct": 1, "sentence_id": 4, "explanation": "Bursztyn jest lekki i unosi się w słonej wodzie, więc po sztormach trafia na plaże."},
+        {"question": "Z czym łatwo pomylić bursztyn?", "options": ["Ze szkłem albo kwarcem", "Z miodem albo woskiem", "Z kopalem albo plastikiem", "Z węglem albo grafitem"], "correct": 2, "sentence_id": 6, "explanation": "Bursztyn łatwo pomylić z kopalem albo z plastikiem."},
+        {"question": "Co dzieje się z prawdziwym bursztynem w roztworze soli?", "options": ["Tonie", "Rozpuszcza się", "Zmienia kolor", "Wypływa na powierzchnię"], "correct": 3, "sentence_id": 7, "explanation": "Prawdziwy bursztyn wypływa na powierzchnię roztworu soli."}
+      ]
+    }
+  }
+}
