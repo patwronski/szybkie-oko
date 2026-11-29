@@ -94,11 +94,11 @@ Phase 3 summary (2026-11-29): `tools/analyze.py` writes `data/results.json` and 
 |---|---|---|---|---|---|
 | 4.1 | Trainer browser test + fixes | `index.html`, `src/app.js`, `src/ai.js` | 01 | Acceptance 1–6 in PRD-01 | ◐ |
 | 4.2 | Measured speed in the results | `src/app.js` | 01 QZ2 | Shown speed within ±2% of the setting | ☑ (built in Phase 1; smoke test 899 and 893 at 900) |
-| 4.3 | Study page | `study.html` + `src/replay.js`: method, results, limitations | 03 S1, S3, S5, S6 | Every number comes from `results.json` | ☐ |
-| 4.4 | Replay viewer | Word + gaze dot + timeline with AI bars and markers | 03 S2 | The replay stays in sync with the word timeline | ☐ |
+| 4.3 | Study page | `study.html` + `src/study.js`: question + n=1 note, method, Q1–Q3 with 4 charts (tables + tooltips), what went wrong, limitations, next steps, data & code | 03 S1, S3–S6 | Every number comes from `results.json` / `sessions/PAT.json` | ☑ (local, headless check: no console errors) |
+| 4.4 | Replay viewer | Word + gaze dot + timeline with AI bars and markers | 03 S2 | The replay stays in sync with the word timeline | ☑ (in `src/study.js`; play/pause/scrub/speed, answers list) |
 | 4.5 | Adaptive mode test | `?gaze=1` with mock | 04 | Acceptance 1 in PRD-04 | ◐ |
 | 4.6 | README (Polish + English), licences, data folder | `README.md`, `LICENSE`, `data/LICENSE` | 00 §10 | Someone else could repeat the study | ☐ |
-| 4.7 | Publish | GitHub repo `szybkie-oko` + Pages (**only after you approve**) | 00 §10 | The Pages URL works with no key and no tracker | ◐ |
+| 4.7 | Publish | GitHub repo `szybkie-oko` + Pages (**only after you approve**) | 00 §10 | The Pages URL works with no key and no tracker | ☑ live 2026-11-29: https://patwronski.github.io/szybkie-oko/ (headless check: both modes, quiz, heatmap, no console errors) |
 
 ---
 
@@ -109,7 +109,10 @@ Publishing plan (decided 2026-11-29):
   1. back up the old history as a git bundle outside the repo
   2. rebuild `main` as a few logical commits from the current state, without the stray empty file `aa` and without the extracted data folder
   3. force-push with lease to the private repo
-- **Then, with the author's final OK:** make the repo public and enable Pages from `main` / root.
+- **Done 2026-11-29:**
+  - old history backed up to `../szybkie-oko-history-backup-2026-11-29.bundle`
+  - `main` rebuilt as 8 logical commits (`fb21ab1`…`039a5f7`) and force-pushed with lease
+- **Done 2026-11-29 (author's OK):** repo made public; Pages enabled from `main` / root; first build `039a5f7` succeeded.
 - **Licences:** `LICENSE` (MIT, code) and `data/LICENSE.md` (CC BY 4.0, data).
 
 ## Phase 5: Scientific paper (after Phase 4)

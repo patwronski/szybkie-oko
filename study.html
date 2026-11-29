@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Czy AI wie, gdzie potknie się oko? — Szybkie Oko</title>
+  <meta name="description" content="Pilotaż (n=1): eye-tracking (Tobii Pro X3-120) podczas tunelowej prezentacji wzrokowej z tempem sterowanym przez Claude. Dane, wyniki i odtwarzacz wzroku.">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .viz-root {
+      --surface-1: #1d2026;
+      --page: #14161a;
+      --text-primary: #e8e6e1;
+      --text-secondary: #c3c2b7;
+      --text-muted: #9aa0aa;
+      --grid: #2c313a;
+      --axis: #3d434d;
+      --series-1: #3987e5;   /* niebieski: punkty, słupki, trudność AI */
+      --series-2: #d95926;   /* pomarańczowy: druga seria, sakkady */
+      --series-3: #199e70;   /* morski: mrugnięcia */
+      --neutral-mark: #c3c2b7;
+    }
+    header, main, footer { max-width: 920px; margin: 0 auto; padding: 0 20px; }
+    header { padding-top: 22px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; }
+    header a { font-size: 14px; }
+    main { display: grid; gap: 22px; padding-bottom: 40px; }
+    footer { padding-bottom: 40px; }
+    h1 { font-size: 34px; line-height: 1.2; margin: 18px 0 6px; }
+    h2 { font-size: 22px; margin: 0 0 10px; }
+    h3 { font-size: 17px; margin: 22px 0 8px; }
+    p { margin: 8px 0; }
+    section.panel { padding: 22px 24px; }
+    .lead { color: var(--text-secondary); font-size: 17px; }
+    .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-top: 16px; }
+    .tile { background: var(--surface-1); border: 1px solid var(--grid); border-radius: 10px; padding: 14px 16px; }
+    .tile .label { color: var(--text-muted); font-size: 13px; }
+    .tile .value { font-size: 26px; font-weight: 600; margin-top: 4px; }
+    .tile .sub { color: var(--text-muted); font-size: 13px; margin-top: 2px; }
+    .note { border-left: 3px solid var(--warn); padding: 10px 14px; background: #2a2418; border-radius: 6px; margin-top: 16px; }
+    .en { color: var(--text-secondary); font-size: 14px; margin-top: 14px; }
+    .chart { margin: 12px 0 4px; }
+    .chart svg { width: 100%; height: auto; display: block; overflow: visible; }
+    .chart-title { font-weight: 600; margin: 18px 0 2px; }
+    .chart-sub { color: var(--text-muted); font-size: 13px; margin: 0 0 4px; }
+    .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--text-secondary); margin: 4px 0; }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+    .legend i.line { width: 16px; height: 2px; border-radius: 1px; }
+    details { margin: 6px 0 2px; font-size: 14px; }
+    details summary { cursor: pointer; color: var(--text-muted); }
+    table { border-collapse: collapse; margin: 8px 0; font-size: 13px; font-variant-numeric: tabular-nums; }
+    th, td { text-align: left; padding: 4px 10px 4px 0; border-bottom: 1px solid var(--grid); }
+    th { color: var(--text-muted); font-weight: 500; }
+    .words { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+    .words ol { margin: 6px 0; padding-left: 20px; font-size: 14px; }
+    .tooltip { position: fixed; pointer-events: none; z-index: 100; background: #0e0f12; border: 1px solid var(--grid); border-radius: 8px; padding: 8px 10px; font-size: 13px; max-width: 280px; box-shadow: 0 4px 16px rgba(0,0,0,.4); }
+    .tooltip b { display: block; font-size: 15px; color: var(--text-primary); }
+    .tooltip .k { color: var(--text-muted); }
+    figure { margin: 12px 0; }
+    figure img { max-width: 100%; border-radius: 10px; border: 1px solid var(--grid); }
+    figcaption { color: var(--text-muted); font-size: 13px; margin-top: 4px; }
+    ul.plain { padding-left: 20px; }
+    ul.plain li { margin: 4px 0; }
+    code { font-family: var(--mono); font-size: 13px; background: #0e0f12; padding: 1px 5px; border-radius: 4px; }
+    pre { background: #0e0f12; padding: 10px 12px; border-radius: 8px; overflow-x: auto; font-size: 13px; }
+
+    /* odtwarzacz */
+    .replay-controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 10px 0; }
+    .replay-stage { position: relative; height: 200px; background: #0e0f12; border-radius: 10px; overflow: hidden; }
+    .replay-stage .word { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); font-size: 52px; }
+    .replay-stage .fix { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font: 300 40px var(--mono); color: var(--text-muted); }
+    .replay-stage .tick { position: absolute; left: 50%; width: 2px; height: 14px; background: var(--grid); transform: translateX(-1px); }
+    .replay-stage .gdot { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--series-1); box-shadow: 0 0 0 2px #0e0f12; }
+    .replay-stage .trail { position: absolute; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: var(--series-1); }
+    .replay-stage .badge { position: absolute; top: 10px; left: 12px; font-size: 13px; color: var(--text-muted); }
+    .replay-info { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 13px; color: var(--text-muted); margin-top: 6px; }
+    #timeline { cursor: pointer; touch-action: none; }
+    .answers { font-size: 14px; margin-top: 8px; }
+    .answers { list-style: none; padding-left: 0; }
+    .answers li { margin: 3px 0; }
+  </style>
+</head>
+<body class="viz-root">
+<header>
+  <a href="index.html">← Szybkie Oko: trener</a>
+  <a href="https://github.com/patwronski/szybkie-oko">Kod i dane na GitHub</a>
+</header>
+
+<main>
+  <!-- 1. Pytanie -->
+  <section>
+    <h1>Czy AI wie, gdzie potknie się oko?</h1>
+    <p class="lead">Pilotażowe badanie eye-trackingowe tunelowej prezentacji wzrokowej: tekst wyświetlany słowo po słowie w jednym miejscu ekranu, w tempie ustalanym przez Claude (Anthropic).</p>
+    <div class="tiles" id="tiles"></div>
+    <div class="note" id="n1-note"></div>
+    <p class="en" id="en-summary"></p>
+  </section>
+
+  <!-- 2. Jak to działa -->
+  <section class="panel">
+    <h2>Jak to działa</h2>
+    <p><b>Tunelowa prezentacja wzrokowa</b> pokazuje tekst po jednym słowie w stałym miejscu ekranu. Jedna litera każdego słowa (pivot) jest czerwona i zawsze stoi w tym samym punkcie, więc oko nie musi się przesuwać.</p>
+    <p><b>Tempo AI.</b> Claude ocenia przed czytaniem trudność każdego słowa (0–9: rzadkie słowa, odmiana, negacje, liczby, składnia). Trudne słowa wyświetlają się dłużej, łatwe krócej; łączny czas jest taki sam jak w tempie klasycznym.</p>
+    <p id="method-text"></p>
+    <figure>
+      <img src="assets/demo/demo-mrugniecie.gif" alt="Nagranie ekranu trenera w trybie adaptacyjnym: po mrugnięciu tekst zatrzymuje się i powtarza słowo." width="640" loading="lazy">
+      <figcaption>Tryb adaptacyjny z prawdziwym eye-trackerem: mrugnięcie zatrzymuje tekst i powtarza słowo.</figcaption>
+    </figure>
+  </section>
+
+  <!-- 3. Wyniki -->
+  <section class="panel">
+    <h2>Wyniki</h2>
+
+    <h3>Q1. Czy ocena trudności AI zgadza się z ruchem oka?</h3>
+    <p id="q1-text"></p>
+    <div class="chart-title">Ocena trudności AI a indeks trudności wzroku (teksty w tempie klasycznym)</div>
+    <p class="chart-sub" id="c1-sub"></p>
+    <div class="legend" id="c1-legend"></div>
+    <div class="chart" id="chart1"></div>
+    <details><summary>Tabela: mediana indeksu wg oceny AI</summary><div id="c1-table"></div></details>
+
+    <div class="chart-title">Sprawdzenie opóźnienia: zgodność przy różnym starcie okna pomiaru</div>
+    <p class="chart-sub" id="c2-sub"></p>
+    <div class="legend" id="c2-legend"></div>
+    <div class="chart" id="chart2"></div>
+    <details><summary>Tabela</summary><div id="c2-table"></div></details>
+    <p id="q1-timing-text"></p>
+
+    <h3>Gdzie AI i oko się rozminęły</h3>
+    <div class="words" id="q1-lists"></div>
+    <p class="muted small" id="q1-lists-note"></p>
+
+    <h3>Q2. Czy tempo AI pomaga rozumieniu?</h3>
+    <p id="q2-text"></p>
+    <div class="chart-title">Poprawne odpowiedzi wg trybu tempa</div>
+    <p class="chart-sub" id="c3-sub"></p>
+    <div class="legend" id="c3-legend"></div>
+    <div class="chart" id="chart3"></div>
+    <details><summary>Tabela</summary><div id="c3-table"></div></details>
+
+    <h3>Q3. Fantomowe regresje i mrugnięcia</h3>
+    <p id="q3-text"></p>
+    <div class="chart-title">Mrugnięcia na minutę</div>
+    <p class="chart-sub" id="c4-sub"></p>
+    <div class="chart" id="chart4"></div>
+    <details><summary>Tabela</summary><div id="c4-table"></div></details>
+  </section>
+
+  <!-- 4. Odtwarzacz -->
+  <section class="panel" id="replay">
+    <h2>Odtwarzacz wzroku</h2>
+    <p class="muted small">Niebieski punkt to miejsce, w które patrzyło oko (po korekcie dryfu), względem czerwonej litery. Pod spodem oś czasu: słupki to ocena trudności AI każdego słowa. Kliknij lub przeciągnij oś, by przewinąć.</p>
+    <div class="replay-controls">
+      <select id="r-trial" aria-label="Tekst"></select>
+      <button id="r-play" class="primary">▶ Odtwórz</button>
+      <label class="small muted">Szybkość <select id="r-speed"><option value="0.25">0,25×</option><option value="0.5" selected>0,5×</option><option value="1">1×</option></select></label>
+      <span id="r-time" class="small muted"></span>
+    </div>
+    <div class="replay-stage" id="r-stage">
+      <div class="tick" style="top: calc(50% - 52px)"></div><div class="tick" style="top: calc(50% + 38px)"></div>
+      <div class="word" id="r-word"><span class="l"></span><span class="p"></span><span class="r"></span></div>
+      <div class="fix hidden" id="r-fix">+</div>
+      <div class="badge" id="r-badge"></div>
+    </div>
+    <div class="replay-info"><span id="r-wordinfo"></span><span id="r-eye"></span></div>
+    <div class="legend" id="r-legend"></div>
+    <div class="chart"><svg id="timeline" role="img" aria-label="Oś czasu wybranego tekstu"></svg></div>
+    <ul class="answers plain" id="r-answers"></ul>
+  </section>
+
+  <!-- 5. Co poszło nie tak -->
+  <section class="panel">
+    <h2>Co poszło nie tak</h2>
+    <div id="wrong-text"></div>
+    <figure>
+      <img src="assets/demo/demo-regresja.gif" alt="Nagranie ekranu trenera z włączonym cofaniem zdania po próbie regresji; licznik fantomowych regresji szybko rośnie." width="640" loading="lazy">
+      <figcaption>Tryb „próba regresji → cofnij zdanie”. Licznik fantomowych regresji w panelu jest zawyżony (patrz wyżej).</figcaption>
+    </figure>
+  </section>
+
+  <!-- 6. Ograniczenia -->
+  <section class="panel">
+    <h2>Ograniczenia</h2>
+    <ul class="plain" id="limits"></ul>
+  </section>
+
+  <!-- 7. Co dalej -->
+  <section class="panel">
+    <h2>Co warto sprawdzić dalej</h2>
+    <ul class="plain">
+      <li><b>Wielkość źrenicy</b> jako sygnał wysiłku: oko stoi w miejscu, ale źrenica może reagować na trudne słowa.</li>
+      <li><b>Wolniejsze tempo</b> (np. 250–300 słów/min), przy którym słowo trwa dłużej niż czas reakcji oka.</li>
+      <li><b>Więcej osób</b> i teksty rotowane między warunkami, żeby oddzielić efekt tempa od trudności tekstu.</li>
+      <li><b>Oceny trudności z API</b> zamiast napisanych w sesji, tą samą ścieżką, której używa trener.</li>
+    </ul>
+  </section>
+
+  <!-- 8. Dane i kod -->
+  <section class="panel">
+    <h2>Dane i kod</h2>
+    <ul class="plain">
+      <li><a href="data/szybkie-oko-data.zip">szybkie-oko-data.zip</a>: surowe nagrania wzroku, kopia zdarzeń z przeglądarki i nagrania demo</li>
+      <li><a href="data/results.json">results.json</a>: wszystkie wyniki z tej strony</li>
+      <li><a href="data/sessions/PAT.json">sessions/PAT.json</a>: dane odtwarzacza (wzrok, słowa, zdarzenia)</li>
+      <li><a href="data/texts.json">texts.json</a>: teksty, oceny trudności AI i pytania</li>
+      <li><a href="https://github.com/patwronski/szybkie-oko/blob/main/tools/analyze.py">tools/analyze.py</a>: cała analiza</li>
+    </ul>
+    <p>Powtórzenie analizy (Python 3 + numpy):</p>
+    <pre>python tools/analyze.py data/szybkie-oko-data.zip</pre>
+    <p class="small muted">Dane: CC BY 4.0 (<a href="data/LICENSE.md">licencja</a>). Kod: MIT (<a href="LICENSE">licencja</a>). Dokumentacja projektu: <a href="https://github.com/patwronski/szybkie-oko/tree/main/docs">docs/</a>.</p>
+  </section>
+</main>
+
+<footer class="muted small">Szybkie Oko · tunelowa prezentacja wzrokowa po polsku · pilotaż n=1 · liczby na tej stronie pochodzą z <code>data/results.json</code>.</footer>
+
+<div class="tooltip hidden" id="tooltip" role="status"></div>
+<script type="module" src="src/study.js"></script>
+</body>
+</html>

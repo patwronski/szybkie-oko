@@ -39,7 +39,7 @@ Angles are computed in 3D from these values (not by a small-angle shortcut).
 - **N3 Blinks:** runs of invalid samples on both eyes lasting 70–500 ms.
 - **N4 Saccades and regressions:** I-VT velocity threshold of about 30°/s. A *phantom regression* is a leftward saccade larger than 0.5° while text is shown with tunelowa prezentacja wzrokowa.
 - **N4a What step 3.2 found, and the scope changes it implies** (*CONFIRMED by the author 2026-11-29*):
-  - **Detectors verified** on the deliberate trainer session: 25 blinks, 96 saccades and 25 leftward regressions in 81 s, against 30 blinks from the online detector. The difference is 5 deliberate eye closings longer than 500 ms.
+  - **Detectors verified** on the deliberate trainer session: 25 blinks, 96 saccades and 25 leftward regressions in 81 s, against 30 blinks from the online detector. The difference comes from deliberate eye closings longer than 500 ms (7 in that session), which the offline detector doesn't count as blinks. Numbers in `results.json` → `trainer_check`.
   - **During display (8 texts, 2.4 min) the eyes were almost still:**
     - 1.2 blinks/min and 5.8 saccades/min, median amplitude 1.4°
     - **1 phantom regression in total**
@@ -91,6 +91,7 @@ Angles are computed in 3D from these values (not by a small-angle shortcut).
 - **N9 Output:**
   - `data/sessions/<pid>.json` for the page: trials, words with timing, scores and metrics, and gaze downsampled to 60 Hz relative to the pivot
   - `data/results.json` (summary numbers)
+  - `trainer_check` in `results.json`: online detector counts (`gaze_event`) vs. offline detection on the trainer session, if it's in the zip. This puts the "what went wrong" numbers in `results.json` too
   - optional PNG charts
 
 ## 3. Study page (`study.html`, Polish with a short English summary)

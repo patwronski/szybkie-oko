@@ -747,6 +747,29 @@ def check_export(ex, path):
     print("Kontrola synchronizacji:", "OK" if not problems else problems)
     return {"size_mb": round(size_mb, 3), "problems": problems}
 
+# ---------- sesja trenera: detektor online vs offline (dla sekcji „co poszło nie tak”) ----------
+
+def trainer_check(path):
+    if not path.endswith(".zip"):
+        return None
+    import zipfile
+    names = [n for n in zipfile.ZipFile(path).namelist() if n.endswith(".jsonl") and "trener" in n]
+    if not names:
+        return None
+    Gt, evt = load(path, names[0])
+    online = defaultdict(int)
+    for e in evt:
+        if e.get("type") == "gaze_event":
+            online[e["kind"]] += 1
+    tr = {"trial": 0, "passage": "trener", "mode": "-", "t_start": int(Gt["t"][0]), "t_end": int(Gt["t"][-1]), "offset": (0.0, 0.0)}
+    p = detect_events(Gt, [tr])["per_trial"][0]
+    long_closures = sum(1 for a, b in runs(~Gt["valid"])
+                        if (Gt["t"][min(b, Gt["t"].size - 1)] - Gt["t"][max(a - 1, 0)]) / 1000 > BLINK_MS[1])
+    return {"file": os.path.basename(names[0]), "duration_s": p["duration_s"],
+            "online": {"blink": online["blink_start"], "away": online["away"], "regression": online["regression"]},
+            "offline": {"blink": p["blinks"], "saccades": p["saccades"], "phantom_regression": p["phantom_regressions"],
+                        "eye_closures_over_500ms": long_closures}}
+
 # ---------- raport ----------
 
 def print_quality(q):
@@ -836,6 +859,9 @@ def main():
     with open(ex_path, "w", encoding="utf-8") as f:
         json.dump(ex, f, ensure_ascii=False, separators=(",", ":"))
     results["export"] = check_export(ex, ex_path)
+    results["trainer_check"] = trainer_check(args.session)
+    print("\n=== Sesja trenera (detektor online vs offline) ===")
+    print(results["trainer_check"])
     with open(args.out, "w", encoding="utf-8") as f:
         json.dump(results, f, ensure_ascii=False, indent=1)
     print(f"\nZapisano {os.path.relpath(args.out, ROOT)}")

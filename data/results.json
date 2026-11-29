@@ -21486,5 +21486,20 @@
  "export": {
   "size_mb": 0.254,
   "problems": []
+ },
+ "trainer_check": {
+  "file": "20261124_231109_trener_wykrywanie_mrugania.jsonl",
+  "duration_s": 81.5,
+  "online": {
+   "blink": 30,
+   "away": 20,
+   "regression": 68
+  },
+  "offline": {
+   "blink": 25,
+   "saccades": 96,
+   "phantom_regression": 25,
+   "eye_closures_over_500ms": 7
+  }
  }
 }
