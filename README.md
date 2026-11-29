@@ -1,6 +1,6 @@
 # Szybkie Oko
 
-Trener szybkiego czytania po polsku metodą tunelowej prezentacji wzrokowej: tekst pojawia się słowo po słowie w jednym miejscu ekranu, a tempo ustala Claude (Anthropic), dając więcej czasu słowom, które uzna za trudne. Do tego pilotażowe badanie z okulografem Tobii Pro X3-120, które sprawdza, czy ocena AI zgadza się z tym, co robi oko.
+Szybkie Oko to otwarte narzędzie do czytania polskich tekstów metodą tunelowej prezentacji wzrokowej, czyli wyświetlania tekstu po jednym słowie w stałym punkcie ekranu, wraz z towarzyszącym mu badaniem pilotażowym. Czas ekspozycji każdego słowa zależy od jego trudności, którą przed odczytem szacuje model językowy Claude (Anthropic) w skali 0–9, przy niezmienionym średnim tempie. Badanie (n = 1, okulograf Tobii Pro X3-120, 120 Hz, 450 słów na minutę) zestawia tę ocenę z zachowaniem wzroku dla 1032 słów z 8 tekstów i porównuje rozumienie tekstu przy tempie sterowanym przez AI oraz tempie klasycznym.
 
 **Strony:**
 - Trener: https://patwronski.github.io/szybkie-oko/
