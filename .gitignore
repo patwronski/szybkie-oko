@@ -1,0 +1,7 @@
+node_modules/
+tools/.venv/
+recordings/
+__pycache__/
+.DS_Store
+*.zip
+!data/szybkie-oko-data.zip

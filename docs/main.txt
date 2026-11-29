@@ -1,0 +1,7 @@
+Build in order:
+1. Polish RSVP trainer (Szeregowa prezentacja wzrokowa)
+2. 
+
+
+Later:
+Improvement for RSVP trainer - word complexity weighing
