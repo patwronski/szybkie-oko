@@ -76,7 +76,8 @@ def load(path, member=None):
     # średnia obuoczna; jedno oko, jeśli tylko ono jest ważne
     x = np.where(lv & rv, (lx + rx) / 2, np.where(lv, lx, np.where(rv, rx, np.nan)))
     y = np.where(lv & rv, (ly + ry) / 2, np.where(lv, ly, np.where(rv, ry, np.nan)))
-    G = {"t": t, "x": x, "y": y, "valid": lv | rv, "both": lv & rv, "lv": lv, "rv": rv}
+    pupil = np.array([(g.get("lp") is not None) or (g.get("rp") is not None) for g in gaze])
+    G = {"t": t, "x": x, "y": y, "valid": lv | rv, "both": lv & rv, "lv": lv, "rv": rv, "pupil": pupil}
     return G, events
 
 
@@ -770,6 +771,48 @@ def trainer_check(path):
             "offline": {"blink": p["blinks"], "saccades": p["saccades"], "phantom_regression": p["phantom_regressions"],
                         "eye_closures_over_500ms": long_closures}}
 
+# ---------- N10: liczby do sekcji „Co z tego może wyniknąć” ----------
+
+PUPIL_TEXT_MIN = 200  # tyle ważnych próbek źrenicy na tekst uznajemy za wystarczające na poziomie tekstu/zdań
+
+
+def implications(G, trials, R, words):
+    t = G["t"]
+    offs, cov, per_text = [], [], []
+    for tr in trials:
+        if tr["trial"] < 0:
+            continue
+        s = window(G, tr["t_start"], tr["t_end"])
+        cx, _ = corrected(G, tr)
+        v = G["valid"][s]
+        pvx = float(np.median([w["pv"][0] + w["pv"][2] / 2 for w in tr["words"]]))
+        char_deg = float(np.median([h_deg(0.5 + w["pv"][2]) - h_deg(0.5) for w in tr["words"]]))
+        offs.append(np.abs(h_deg(cx[s][v]) - h_deg(pvx)) / char_deg)
+        cov.append(G["pupil"][s])
+        per_text.append(int(G["pupil"][s].sum()))
+    offs = np.concatenate(offs)
+    cov = np.concatenate(cov)
+    q1 = R["q1"]["classic_primary"]
+    q2 = R["q2"]
+    p1 = q2["ai"]["correct"] / q2["ai"]["questions"]
+    p2 = q2["classic"]["correct"] / q2["classic"]["questions"]
+    h = 2 * math.asin(math.sqrt(p1)) - 2 * math.asin(math.sqrt(p2))
+    n = math.ceil(((1.959964 + 0.841621) / abs(h)) ** 2) if h else None
+    b = R["q3"]["blinks"]
+    return {
+        "pivot_median_abs_letters": round(float(np.median(offs)), 3),
+        "pivot_within_half_letter_pct": round(100 * float((offs <= 0.5).mean()), 1),
+        "blink_ratio": round(b["outside_per_min"] / b["display_per_min"], 2) if b["display_per_min"] else None,
+        "q1_rho_upper_bound": q1["ci95"][1],
+        "pupil_coverage_pct": round(100 * float(cov.mean()), 1),
+        "pupil_samples_per_text_min": min(per_text),
+        "pupil_text_level_ok": min(per_text) >= PUPIL_TEXT_MIN,
+        "pupil_word_level_ok": False,  # < 8 próbek źrenicy w oknie słowa (sprawdzone 2026-11-29)
+        "q2_cohens_h": round(h, 3),
+        "q2_n_per_condition": n,
+        "power_params": {"alpha": 0.05, "power": 0.8, "test": "two proportions, Cohen's h, two-sided"},
+    }
+
 # ---------- raport ----------
 
 def print_quality(q):
@@ -860,6 +903,9 @@ def main():
         json.dump(ex, f, ensure_ascii=False, separators=(",", ":"))
     results["export"] = check_export(ex, ex_path)
     results["trainer_check"] = trainer_check(args.session)
+    results["implications"] = implications(G, trials, R, words)
+    print("\n=== N10 Co z tego może wyniknąć ===")
+    print(results["implications"])
     print("\n=== Sesja trenera (detektor online vs offline) ===")
     print(results["trainer_check"])
     with open(args.out, "w", encoding="utf-8") as f:

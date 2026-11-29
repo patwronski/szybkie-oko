@@ -21501,5 +21501,22 @@
    "phantom_regression": 25,
    "eye_closures_over_500ms": 7
   }
+ },
+ "implications": {
+  "pivot_median_abs_letters": 0.311,
+  "pivot_within_half_letter_pct": 73.6,
+  "blink_ratio": 2.75,
+  "q1_rho_upper_bound": 0.085,
+  "pupil_coverage_pct": 33.1,
+  "pupil_samples_per_text_min": 694,
+  "pupil_text_level_ok": true,
+  "pupil_word_level_ok": false,
+  "q2_cohens_h": 0.378,
+  "q2_n_per_condition": 55,
+  "power_params": {
+   "alpha": 0.05,
+   "power": 0.8,
+   "test": "two proportions, Cohen's h, two-sided"
+  }
  }
 }

@@ -104,6 +104,7 @@ const [R, S] = await Promise.all([
 const q1 = R.research.q1, q2 = R.research.q2, q3 = R.research.q3;
 const titleOf = Object.fromEntries(S.trials.map((t) => [t.passage, t.title]));
 const charDeg = S.trials.find((t) => !t.practice).char_deg;
+const SOURCE_PL = S.ai.source === "api" ? "przez API, tak jak w trenerze" : "w trakcie tworzenia projektu, a nie przez API";
 
 // ---------- 1. pytanie: liczby i notka n=1 ----------
 (function hero() {
@@ -124,12 +125,33 @@ const charDeg = S.trials.find((t) => !t.practice).char_deg;
   }
   setText("n1-note", [["Dane pochodzą z jednej osoby (n=1): to pilotaż, nie rozstrzygnięcie.", "b"],
     " Uczestnikiem był autor projektu. Wyniki pokazują, co da się zmierzyć i gdzie warto szukać dalej, a nie ogólną prawdę o czytaniu."]);
-  $("en-summary").textContent = (
-    `English summary: a single-participant pilot (n=1) of word-by-word reading at a fixed screen position, with AI (Claude) pacing harder words longer at the same average speed (${R.meta.wpm} words/min). ` +
-    `Gaze was recorded with a Tobii Pro X3-120 at ${num(R.quality.sampling.rate_hz, 0)} Hz. Claude's per-word difficulty did not match per-word gaze trouble (Spearman ρ = ${num(c.rho, 3)}, 95% CI ${num(c.ci95[0], 3)} to ${num(c.ci95[1], 3)}), at any of the delays tested. ` +
-    `Comprehension was ${q2.ai.correct}/${q2.ai.questions} with AI pacing vs ${q2.classic.correct}/${q2.classic.questions} with classic pacing (Fisher p = ${num(q2.fisher_p_context, 2)}, context only). ` +
-    `The eyes stayed almost still: ${R.events.all_study.phantom_regressions} leftward regression attempt and ${num(q3.blinks.display_per_min)} vs ${num(q3.blinks.outside_per_min)} blinks per minute during vs outside text display.`
-  ).replace(/(\d),(?=\d)/g, "$1.").replace(/−/g, "-");
+})();
+
+// ---------- 1a. co z tego może wyniknąć ----------
+(function usefulness() {
+  const I = R.implications;
+  $("imp-intro").textContent = `Jedna osoba i ${R.events.all_study.texts} krótkich tekstów to za mało, żeby cokolwiek przesądzić. Kilka rzeczy wyszło jednak na tyle wyraźnie, że da się na nich budować.`;
+  const items = [
+    ["Wzrok naprawdę stoi w miejscu.",
+      `Podczas czytania oko było przeciętnie ${num(I.pivot_median_abs_letters, 1)} litery od czerwonej litery, a w ${Math.round(I.pivot_within_half_letter_pct)}% czasu bliżej niż pół litery. Czytanie słowo po słowie w jednym punkcie sprawdza się więc także przy polskich, często długich słowach. Może się to przydać w czytnikach na bardzo małych ekranach, na przykład w zegarku, i osobom, którym trudno wodzić wzrokiem po linijce.`],
+    ["Przy takim czytaniu prawie się nie mruga.",
+      `W trakcie tekstu mrugnięć było mniej więcej ${num(I.blink_ratio, 1)} raza mniej niż w przerwach (${num(q3.blinks.display_per_min)} wobec ${num(q3.blinks.outside_per_min)} na minutę). Przy dłuższej lekturze oczy mogą się przez to męczyć i wysychać, więc dobra aplikacja powinna sama robić przerwy. Wersja, która zatrzymuje tekst przy mrugnięciu, już działa z prawdziwym eye-trackerem.`],
+    ["Ruchy oka nie pokazują, które słowo było trudne.",
+      `Ocena trudności z AI nie szła w parze z tym, co robiło oko. Jeśli jakiś związek istnieje, jest słaby: korelacja raczej nie przekracza ${num(I.q1_rho_upper_bound, 2)}. To też się liczy, bo kto zechce dopasowywać tempo do czytelnika, wie już, że samo położenie wzroku nie wystarczy.`],
+    ["Lepszy sygnał może już leżeć w tych danych.",
+      `Eye-tracker przy okazji zapisywał wielkość źrenicy, która rośnie, gdy myślenie wymaga wysiłku. Pomiarów jest za mało na pojedyncze słowo, ale na całe zdania i teksty wystarczy (co najmniej ${I.pupil_samples_per_text_min} na tekst). Następny krok można więc zrobić bez nowego nagrania.`],
+    ["Tempo AI mogło pomóc w rozumieniu.",
+      `Przy tempie AI poprawnych odpowiedzi było ${q2.ai.correct} na ${q2.ai.questions}, przy klasycznym ${q2.classic.correct} na ${q2.classic.questions}. Na jednej osobie to tylko trop. Żeby go sprawdzić porządnie, trzeba by porównać około ${I.q2_n_per_condition} osób czytających w każdym z dwóch trybów.`],
+    ["Można to powtórzyć bez zaczynania od zera.",
+      `Trener działa na dowolnym polskim tekście, dane są otwarte, a całą analizę uruchamia jedno polecenie. Szkoła, pracownia albo ktoś piszący pracę dyplomową może od razu sprawdzić to samo na większej grupie.`],
+  ];
+  const box = $("imp");
+  for (const [lead, body] of items) {
+    const p = h("p");
+    p.appendChild(h("b", lead + " "));
+    p.appendChild(document.createTextNode(body));
+    box.appendChild(p);
+  }
 })();
 
 // ---------- 2. metoda ----------
@@ -143,7 +165,8 @@ const charDeg = S.trials.find((t) => !t.practice).char_deg;
     `Po każdym tekście odpowiadała na ${perText} pytania o jego treść i oceniała trudność od 1 do 5. `,
     `Eye-tracker Tobii Pro X3-120 zapisywał wzrok ${num(R.quality.sampling.rate_hz, 0)} razy na sekundę (${num(R.quality.sampling.valid_pct)}% ważnych próbek), `,
     `ekran ${num(g.screen_cm[0])} × ${num(g.screen_cm[1])} cm z odległości ${num(g.distance_cm, 0)} cm. `,
-    `Oceny trudności i pytania napisał Claude (${R.meta.ai_model}) podczas tworzenia projektu (źródło: ${S.ai.source}).`,
+    `Oceny trudności i pytania przygotował Claude (${R.meta.ai_model}) ${SOURCE_PL}. `,
+    `Dokładność eye-trackera sprawdzano na krzyżyku wyświetlanym przed każdym tekstem i na tej podstawie poprawiano położenie wzroku; zostaje najwyżej ${num(R.drift.residual_h_max_deg, 2)}° w poziomie, czyli około ${num(R.drift.residual_h_max_deg / charDeg, 1)} litery. Siatka ${R.quality.validation.start.points} punktów nie była używana w analizie.`,
   ]);
 })();
 
@@ -340,29 +363,12 @@ const charDeg = S.trials.find((t) => !t.practice).char_deg;
   ]);
 })();
 
-// ---------- 5. co poszło nie tak + 6. ograniczenia ----------
-(function wrong() {
-  const v = R.quality.validation, d = R.drift, tc = R.trainer_check;
-  const dx = d.per_trial.filter((p) => p.trial >= 0).map((p) => p.dx_deg);
-  const box = $("wrong-text");
-  const p1 = h("p");
-  p1.appendChild(h("b", "Niewidoczne kropki walidacji. "));
-  p1.appendChild(document.createTextNode(
-    `Przez błąd w stylach (warstwa pełnoekranowa zakrywała kropkę) uczestnik nie widział ${v.start.points} punktów walidacji i patrzył w środek ekranu. Dlatego mediana „błędu” poza środkiem wyszła ${num(v.start.median_err_deg)}°, choć w środku ekranu było to ${num(v.start.center_err_deg, 2)}° na początku i ${num(v.end.center_err_deg, 2)}° na końcu. ` +
-    `Ratunkiem był krzyż fiksacyjny przed każdym tekstem: wzrok był na nim przesunięty o ${num(Math.min(...dx), 2)}° do ${num(Math.max(...dx), 2)}° w poziomie i to przesunięcie odjęto od danych tekstu. ` +
-    `Po korekcie zostaje najwyżej ${num(d.residual_h_max_deg, 2)}° w poziomie (ok. ${num(d.residual_h_max_deg / charDeg, 1)} litery). Błąd jest poprawiony w kodzie, a test automatyczny sprawdza teraz, czy kropka jest widoczna.`));
-  box.appendChild(p1);
-  if (tc) {
-    const p2 = h("p");
-    p2.appendChild(h("b", "Zbyt czuły licznik w przeglądarce. "));
-    p2.appendChild(document.createTextNode(
-      `W sesji trenera (${num(tc.duration_s, 0)} s) detektor działający na żywo zliczył ${tc.online.regression} fantomowych regresji, a dokładna analiza offline ${tc.offline.phantom_regression}. ` +
-      `Mrugnięcia: ${tc.online.blink} na żywo vs ${tc.offline.blink} offline (różnicę robią zamknięcia oczu dłuższe niż pół sekundy: ${tc.offline.eye_closures_over_500ms}). Detektor regresji w trybie adaptacyjnym trzeba dostroić na prawdziwych danych.`));
-    box.appendChild(p2);
-  }
+// ---------- 6. ograniczenia ----------
+(function limits() {
+  const v = R.quality.validation;
   const lim = [
     `Jedna osoba (n=1), która była jednocześnie autorem badania.`,
-    `Teksty, oceny trudności i pytania napisał Claude podczas tworzenia projektu (źródło: ${S.ai.source}), a nie przez API, tak jak robi to trener.`,
+    `Teksty, oceny trudności i pytania przygotował Claude ${SOURCE_PL}.`,
     `Jedno tempo: ${R.meta.wpm} słów/min.`,
     `Pomiary na poziomie słowa są blisko szumu urządzenia: rozrzut wzroku w oknie słowa to średnio ${num(R.word_stats.disp_h.mean, 2)}°, a szum między kolejnymi próbkami ok. ${num(v.start.median_rms_s2s_deg, 2)}°.`,
     `Tylko ${q2.classic.questions} pytań w każdym trybie, a każdy tekst był czytany raz, w jednym trybie.`,

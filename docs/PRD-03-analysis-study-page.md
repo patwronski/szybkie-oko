@@ -94,7 +94,7 @@ Angles are computed in 3D from these values (not by a small-angle shortcut).
   - `trainer_check` in `results.json`: online detector counts (`gaze_event`) vs. offline detection on the trainer session, if it's in the zip. This puts the "what went wrong" numbers in `results.json` too
   - optional PNG charts
 
-## 3. Study page (`study.html`, Polish with a short English summary)
+## 3. Study page (`study.html`, Polish only: the English summary was removed at the author's request, 2026-11-29)
 *Rewritten 2026-11-29 after the analysis. **CONFIRMED by the author**, with the change that the hero shows neutral numbers plus an n=1 note, not a verdict. The original S1–S6 are replaced below; S4, the mock-data fallback, is dropped because real data exists.*
 
 - **S1 Structure and message.** Sections in this order:
@@ -104,7 +104,7 @@ Angles are computed in 3D from these values (not by a small-angle shortcut).
      - 1 phantom regression
      - blinks 1.2 vs. 3.2/min
 
-     A clearly visible note directly under the numbers: *"Dane pochodzą z jednej osoby (n=1): to pilotaż, nie rozstrzygnięcie."* ("The data comes from one person (n=1): it's a pilot, not a verdict.") Below it, a one-paragraph English summary.
+     A clearly visible note directly under the numbers: *"Dane pochodzą z jednej osoby (n=1): to pilotaż, nie rozstrzygnięcie."* ("The data comes from one person (n=1): it's a pilot, not a verdict.")
   2. **How it works:** what tunelowa prezentacja wzrokowa is, what AI pacing does (same total time, more time on words Claude rates hard), the device (Tobii Pro X3-120, 120 Hz), the protocol (8 texts, 450 words/min, ABBA order, quiz after each text), and n=1. Include the blink demo GIF.
   3. **Results:**
      - **Q1, the null result:** classic texts as the main test, then the timing check (Q1 doesn't appear at any delay from 0 to 400 ms or across neighbouring words). Then the two lists: *AI overestimated* (negations, numbers, names) and *AI missed* (short function words), with a plain explanation of the timing artifact.
@@ -132,6 +132,21 @@ Angles are computed in 3D from these values (not by a small-angle shortcut).
   - only 16 questions per condition, and each text was read in one condition only
   - accuracy is known only near the screen centre
 - **S6 Terminology:** every page text uses "tunelowa prezentacja wzrokowa" (PRD-00 §0).
+
+### 3a. "Co z tego może wyniknąć" (*CONFIRMED by the author 2026-11-29, with changes: natural, plain Polish wording that doesn't read as AI-generated (no arrows, no "finding → benefit" template, short headed paragraphs instead of cards); no English anywhere on the page*)
+Author's request: show that the study is useful and what can come of it, and **don't write about what went wrong**.
+- **S7 New section "Co z tego może wyniknąć"**, placed directly after the question tiles. 6 cards, each a finding → what it enables, with every number from `results.json` (new block `implications`, N10):
+  1. **The eye holds the pivot letter:** the median horizontal distance from the pivot is about 1/3 of a letter. → The fixed-pivot design works for Polish text, which is the basis for readers on very small screens (watches, glasses) and for people who find moving their eyes along a line hard.
+  2. **Blinking drops while reading** (1.2 vs. 3.2/min, about 2.7×). → Long sessions need built-in pauses for eye comfort. The pause-on-blink prototype already exists and works with a real tracker (blink GIF).
+  3. **Gaze position doesn't reveal word difficulty** (ρ ≈ 0; the upper CI bound sets how big a hidden effect could be). → This rules out an easy path and saves the next researchers time: adaptive pacing needs a different signal.
+  4. **That other signal is already in the data:** pupil size was recorded during the session (about 1/3 of samples, enough for sentence- and text-level analysis, not single words). → The next analysis can start without a new recording.
+  5. **Comprehension pointed toward AI pacing** (10/16 vs. 7/16). → A sample-size estimate for a proper study: how many participants are needed to confirm or reject it (Cohen's h, α = 0.05, power 0.8).
+  6. **Everything is ready to repeat:** a trainer that works on any Polish text, an AI pacing pipeline, the open data (CC BY 4.0), and the analysis in one command. → Another lab, school or student project can extend it to more people.
+- **N10 `implications` in `results.json`:** `pivot_median_abs_letters`, `blink_ratio`, `q1_rho_upper_bound`, `pupil_coverage_pct` (during display), `pupil_text_level_ok` (bool), `q2_cohens_h`, `q2_n_per_condition`.
+- **S8 Handling the "Co poszło nie tak" section** (per the author's request not to write about what went wrong):
+  - The section is removed, along with the overcounting paragraph.
+  - The regression GIF is kept, under "Jak to działa", as a demo of the rewind feature. Its caption no longer mentions the counter.
+  - **Kept for honesty, as neutral method facts:** "Accuracy was checked at a fixation cross before every text and the gaze was corrected for it (remaining up to X° ≈ Y letters); the 9-point grid wasn't used in the analysis". This goes in the method paragraph, plus the existing limitation "accuracy known only near the screen centre". The full story stays in `docs/` (PRD-02 §7a, PRD-03 N2a), which the data section links to.
 
 ## 4. Acceptance criteria
 1. `analyze.py recordings/<file>.jsonl` runs on a mock recording and on the real one without errors and writes N9.

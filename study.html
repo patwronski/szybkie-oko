@@ -37,7 +37,8 @@
     .tile .value { font-size: 26px; font-weight: 600; margin-top: 4px; }
     .tile .sub { color: var(--text-muted); font-size: 13px; margin-top: 2px; }
     .note { border-left: 3px solid var(--warn); padding: 10px 14px; background: #2a2418; border-radius: 6px; margin-top: 16px; }
-    .en { color: var(--text-secondary); font-size: 14px; margin-top: 14px; }
+    .imp { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 6px 28px; }
+    .imp p { margin: 10px 0; }
     .chart { margin: 12px 0 4px; }
     .chart svg { width: 100%; height: auto; display: block; overflow: visible; }
     .chart-title { font-weight: 600; margin: 18px 0 2px; }
@@ -93,7 +94,13 @@
     <p class="lead">Pilotażowe badanie eye-trackingowe tunelowej prezentacji wzrokowej: tekst wyświetlany słowo po słowie w jednym miejscu ekranu, w tempie ustalanym przez Claude (Anthropic).</p>
     <div class="tiles" id="tiles"></div>
     <div class="note" id="n1-note"></div>
-    <p class="en" id="en-summary"></p>
+  </section>
+
+  <!-- 1a. Co z tego może wyniknąć -->
+  <section class="panel">
+    <h2>Co z tego może wyniknąć</h2>
+    <p id="imp-intro"></p>
+    <div class="imp" id="imp"></div>
   </section>
 
   <!-- 2. Jak to działa -->
@@ -106,13 +113,17 @@
       <img src="assets/demo/demo-mrugniecie.gif" alt="Nagranie ekranu trenera w trybie adaptacyjnym: po mrugnięciu tekst zatrzymuje się i powtarza słowo." width="640" loading="lazy">
       <figcaption>Tryb adaptacyjny z prawdziwym eye-trackerem: mrugnięcie zatrzymuje tekst i powtarza słowo.</figcaption>
     </figure>
+    <figure>
+      <img src="assets/demo/demo-regresja.gif" alt="Nagranie ekranu trenera z włączonym cofaniem do początku zdania." width="640" loading="lazy">
+      <figcaption>Drugi tryb: gdy oko próbuje wrócić do poprzedniego słowa, tekst cofa się do początku zdania.</figcaption>
+    </figure>
   </section>
 
   <!-- 3. Wyniki -->
   <section class="panel">
     <h2>Wyniki</h2>
 
-    <h3>Q1. Czy ocena trudności AI zgadza się z ruchem oka?</h3>
+    <h3>Pytanie 1. Czy ocena trudności AI zgadza się z ruchem oka?</h3>
     <p id="q1-text"></p>
     <div class="chart-title">Ocena trudności AI a indeks trudności wzroku (teksty w tempie klasycznym)</div>
     <p class="chart-sub" id="c1-sub"></p>
@@ -131,7 +142,7 @@
     <div class="words" id="q1-lists"></div>
     <p class="muted small" id="q1-lists-note"></p>
 
-    <h3>Q2. Czy tempo AI pomaga rozumieniu?</h3>
+    <h3>Pytanie 2. Czy tempo AI pomaga rozumieniu?</h3>
     <p id="q2-text"></p>
     <div class="chart-title">Poprawne odpowiedzi wg trybu tempa</div>
     <p class="chart-sub" id="c3-sub"></p>
@@ -139,7 +150,7 @@
     <div class="chart" id="chart3"></div>
     <details><summary>Tabela</summary><div id="c3-table"></div></details>
 
-    <h3>Q3. Fantomowe regresje i mrugnięcia</h3>
+    <h3>Pytanie 3. Fantomowe regresje i mrugnięcia</h3>
     <p id="q3-text"></p>
     <div class="chart-title">Mrugnięcia na minutę</div>
     <p class="chart-sub" id="c4-sub"></p>
@@ -167,16 +178,6 @@
     <div class="legend" id="r-legend"></div>
     <div class="chart"><svg id="timeline" role="img" aria-label="Oś czasu wybranego tekstu"></svg></div>
     <ul class="answers plain" id="r-answers"></ul>
-  </section>
-
-  <!-- 5. Co poszło nie tak -->
-  <section class="panel">
-    <h2>Co poszło nie tak</h2>
-    <div id="wrong-text"></div>
-    <figure>
-      <img src="assets/demo/demo-regresja.gif" alt="Nagranie ekranu trenera z włączonym cofaniem zdania po próbie regresji; licznik fantomowych regresji szybko rośnie." width="640" loading="lazy">
-      <figcaption>Tryb „próba regresji → cofnij zdanie”. Licznik fantomowych regresji w panelu jest zawyżony (patrz wyżej).</figcaption>
-    </figure>
   </section>
 
   <!-- 6. Ograniczenia -->
