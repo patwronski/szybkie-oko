@@ -27,7 +27,7 @@ py -3.10 tools\gaze_server.py
 ```
 - If `tobii-research` won't install, check on pypi.org which Python versions it supports, install that version, and use it instead of `3.10`.
 - **Check:** the console prints `[tobii] {'model': ..., 'frequency': 120.0}` and then, every 10 s, `[stan] próbek: …` (samples) going up by about 1200 each time.
-  If you see "Nie znaleziono eye-trackera" (no tracker found), check USB and that Eye Tracker Manager can see the device.
+  If you see "Nie znaleziono okulografu" (no tracker found), check USB and that Eye Tracker Manager can see the device.
 
 Leave this window open the whole time.
 
@@ -38,7 +38,7 @@ cd C:\szybkie-oko
 py -3.10 -m http.server 8000
 ```
 Open **http://localhost:8000/experiment.html** in Chrome or Edge, on the tracker's monitor.
-- **Check:** "Eye-tracker: połączony: X3-120 @ 120 Hz" (connected), about 120 samples/s, more than 90% valid.
+- **Check:** "Okulograf: połączony: X3-120 @ 120 Hz" (connected), about 120 samples/s, more than 90% valid.
 - **Check:** "Teksty: 8 badawczych + trening" (8 study texts + practice), with no ⚠ warning.
 - Tick "pokazuj punkt wzroku" (show gaze point) and look at the corners and the centre: the blue dot should follow your eyes. If it's off by a lot, go back to Display setup or recalibrate. Untick it afterwards.
 

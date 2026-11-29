@@ -9,7 +9,7 @@ w Tobii Pro Eye Tracker Manager (lewy górny róg = 0,0).
 
 Uruchomienie (Windows, Python 3.10 64-bit):
   pip install tobii-research websockets
-  python gaze_server.py                # z prawdziwym eye-trackerem
+  python gaze_server.py                # z prawdziwym okulografem
   python gaze_server.py --mock         # bez urządzenia (wzrok = mysz + szum + mrugnięcia)
 """
 
@@ -85,7 +85,7 @@ class Bridge:
 
         trackers = tr.find_all_eyetrackers()
         if not trackers:
-            sys.exit("Nie znaleziono eye-trackera. Sprawdź USB i Tobii Pro Eye Tracker Manager, albo użyj --mock.")
+            sys.exit("Nie znaleziono okulografu. Sprawdź USB i Tobii Pro Eye Tracker Manager, albo użyj --mock.")
         et = trackers[0]
         freqs = list(et.get_all_gaze_output_frequencies())
         if 120.0 in freqs:
@@ -236,7 +236,7 @@ def _compact(s):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--mock", action="store_true", help="symulowany eye-tracker")
+    ap.add_argument("--mock", action="store_true", help="symulowany okulograf")
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--out", default=DEFAULT_OUT, help="katalog na pliki sesji")
     args = ap.parse_args()

@@ -45,7 +45,7 @@ export class GazeLink {
     });
   }
 
-  /** Zdarzenie do pliku sesji; serwer stempluje je zegarem eye-trackera. */
+  /** Zdarzenie do pliku sesji; serwer stempluje je zegarem okulografu. */
   send(type, data = {}) {
     const ev = { type, client_t: Math.round(performance.now() * 10) / 10, ...data };
     if (this.open) this.ws.send(JSON.stringify(ev));

@@ -6,6 +6,7 @@
 - **Tunelowa prezentacja wzrokowa:** showing text one word at a time at one fixed point on the screen. It's the project's **only** name for this method; no other name or abbreviation is used anywhere (docs, UI, code identifiers, file names, paper).
 - **Pivot (ORP):** the highlighted letter of each word, always shown at the same screen position.
 - **Tempo AI (AI pacing):** per-word display times set from Claude's difficulty map, with the same total time as classic pacing.
+- **Okulograf:** the Polish word used in all Polish UI and page text for the eye tracker; never "eye-tracker" or "eye-tracking" ("badanie okulograficzne"). Product names such as "Tobii Pro Eye Tracker Manager" stay as they are. *(Added 2026-11-29 at the author's request.)*
 - **Phantom regression:** a leftward eye movement while reading with tunelowa prezentacja wzrokowa, where going back is impossible.
 
 ## 1. Problem

@@ -1,5 +1,5 @@
 // Trener tunelowej prezentacji wzrokowej: wybór tekstu, tempo klasyczne / AI, quiz AI,
-// mapa trudności; opcjonalnie tryb adaptacyjny z eye-trackerem (?gaze=1).
+// mapa trudności; opcjonalnie tryb adaptacyjny z okulografem (?gaze=1).
 
 import { tokenize, planTimings, renderWord, WordPlayer } from "./prezentacja.js";
 import * as ai from "./ai.js";

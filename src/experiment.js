@@ -1,6 +1,6 @@
 // Sesja badawcza: walidacja → trening → 8 tekstów (klasyczne vs AI, to samo średnie WPM)
 // → quiz po każdym → walidacja końcowa. Zdarzenia idą do gaze_server.py
-// (stemplowane zegarem eye-trackera) i do lokalnej kopii zapasowej (pobierana na końcu).
+// (stemplowane zegarem okulografu) i do lokalnej kopii zapasowej (pobierana na końcu).
 
 import { tokenize, planTimings, renderWord, WordPlayer, sentences } from "./prezentacja.js";
 import { GazeLink } from "./gaze-client.js";
@@ -277,7 +277,7 @@ async function run(useGaze) {
   message(`<p>Koniec sesji. Dziękuję!</p>
     <p>Poprawne odpowiedzi — tempo klasyczne: <b>${pct(score.classic)}</b>, tempo AI: <b>${pct(score.ai)}</b></p>
     <p class="small">${summary}</p>
-    <p class="muted small">Kopia zapasowa zdarzeń została pobrana. Plik z eye-trackera: ${esc(state.link?.file || "—")}</p>
+    <p class="muted small">Kopia zapasowa zdarzeń została pobrana. Plik z okulografu: ${esc(state.link?.file || "—")}</p>
     <p class="muted small">Skopiuj oba pliki w dwa miejsca, zanim oddasz urządzenie.</p>`);
   document.exitFullscreen?.().catch(() => {});
 }

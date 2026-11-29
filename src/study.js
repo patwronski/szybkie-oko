@@ -135,11 +135,11 @@ const SOURCE_PL = S.ai.source === "api" ? "przez API, tak jak w trenerze" : "w t
     ["Wzrok naprawdę stoi w miejscu.",
       `Podczas czytania oko było przeciętnie ${num(I.pivot_median_abs_letters, 1)} litery od czerwonej litery, a w ${Math.round(I.pivot_within_half_letter_pct)}% czasu bliżej niż pół litery. Czytanie słowo po słowie w jednym punkcie sprawdza się więc także przy polskich, często długich słowach. Może się to przydać w czytnikach na bardzo małych ekranach, na przykład w zegarku, i osobom, którym trudno wodzić wzrokiem po linijce.`],
     ["Przy takim czytaniu prawie się nie mruga.",
-      `W trakcie tekstu mrugnięć było mniej więcej ${num(I.blink_ratio, 1)} raza mniej niż w przerwach (${num(q3.blinks.display_per_min)} wobec ${num(q3.blinks.outside_per_min)} na minutę). Przy dłuższej lekturze oczy mogą się przez to męczyć i wysychać, więc dobra aplikacja powinna sama robić przerwy. Wersja, która zatrzymuje tekst przy mrugnięciu, już działa z prawdziwym eye-trackerem.`],
+      `W trakcie tekstu mrugnięć było mniej więcej ${num(I.blink_ratio, 1)} raza mniej niż w przerwach (${num(q3.blinks.display_per_min)} wobec ${num(q3.blinks.outside_per_min)} na minutę). Przy dłuższej lekturze oczy mogą się przez to męczyć i wysychać, więc dobra aplikacja powinna sama robić przerwy. Wersja, która zatrzymuje tekst przy mrugnięciu, już działa z prawdziwym okulografem.`],
     ["Ruchy oka nie pokazują, które słowo było trudne.",
       `Ocena trudności z AI nie szła w parze z tym, co robiło oko. Jeśli jakiś związek istnieje, jest słaby: korelacja raczej nie przekracza ${num(I.q1_rho_upper_bound, 2)}. To też się liczy, bo kto zechce dopasowywać tempo do czytelnika, wie już, że samo położenie wzroku nie wystarczy.`],
     ["Lepszy sygnał może już leżeć w tych danych.",
-      `Eye-tracker przy okazji zapisywał wielkość źrenicy, która rośnie, gdy myślenie wymaga wysiłku. Pomiarów jest za mało na pojedyncze słowo, ale na całe zdania i teksty wystarczy (co najmniej ${I.pupil_samples_per_text_min} na tekst). Następny krok można więc zrobić bez nowego nagrania.`],
+      `Okulograf przy okazji zapisywał wielkość źrenicy, która rośnie, gdy myślenie wymaga wysiłku. Pomiarów jest za mało na pojedyncze słowo, ale na całe zdania i teksty wystarczy (co najmniej ${I.pupil_samples_per_text_min} na tekst). Następny krok można więc zrobić bez nowego nagrania.`],
     ["Tempo AI mogło pomóc w rozumieniu.",
       `Przy tempie AI poprawnych odpowiedzi było ${q2.ai.correct} na ${q2.ai.questions}, przy klasycznym ${q2.classic.correct} na ${q2.classic.questions}. Na jednej osobie to tylko trop. Żeby go sprawdzić porządnie, trzeba by porównać około ${I.q2_n_per_condition} osób czytających w każdym z dwóch trybów.`],
     ["Można to powtórzyć bez zaczynania od zera.",
@@ -163,10 +163,10 @@ const SOURCE_PL = S.ai.source === "api" ? "przez API, tak jak w trenerze" : "w t
     ["Sesja. ", "b"],
     `Jedna osoba przeczytała ${study.length} tekstów (plus tekst treningowy) w tempie ${R.meta.wpm} słów/min: połowę w tempie AI, połowę w klasycznym, na przemian (ABBA). `,
     `Po każdym tekście odpowiadała na ${perText} pytania o jego treść i oceniała trudność od 1 do 5. `,
-    `Eye-tracker Tobii Pro X3-120 zapisywał wzrok ${num(R.quality.sampling.rate_hz, 0)} razy na sekundę (${num(R.quality.sampling.valid_pct)}% ważnych próbek), `,
+    `Okulograf Tobii Pro X3-120 zapisywał wzrok ${num(R.quality.sampling.rate_hz, 0)} razy na sekundę (${num(R.quality.sampling.valid_pct)}% ważnych próbek), `,
     `ekran ${num(g.screen_cm[0])} × ${num(g.screen_cm[1])} cm z odległości ${num(g.distance_cm, 0)} cm. `,
     `Oceny trudności i pytania przygotował Claude (${R.meta.ai_model}) ${SOURCE_PL}. `,
-    `Dokładność eye-trackera sprawdzano na krzyżyku wyświetlanym przed każdym tekstem i na tej podstawie poprawiano położenie wzroku; zostaje najwyżej ${num(R.drift.residual_h_max_deg, 2)}° w poziomie, czyli około ${num(R.drift.residual_h_max_deg / charDeg, 1)} litery. Siatka ${R.quality.validation.start.points} punktów nie była używana w analizie.`,
+    `Dokładność okulografu sprawdzano na krzyżyku wyświetlanym przed każdym tekstem i na tej podstawie poprawiano położenie wzroku; zostaje najwyżej ${num(R.drift.residual_h_max_deg, 2)}° w poziomie, czyli około ${num(R.drift.residual_h_max_deg / charDeg, 1)} litery. Siatka ${R.quality.validation.start.points} punktów nie była używana w analizie.`,
   ]);
 })();
 

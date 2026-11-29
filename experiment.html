@@ -18,8 +18,8 @@
 <body>
 <main id="setup">
   <h1>Szybkie Oko — sesja badawcza</h1>
-  <p class="muted">Najpierw uruchom <code>python tools/gaze_server.py</code> i skalibruj eye-tracker w Tobii Pro Eye Tracker Manager.
-    Otwórz tę stronę na monitorze z eye-trackerem.</p>
+  <p class="muted">Najpierw uruchom <code>python tools/gaze_server.py</code> i skalibruj okulograf w Tobii Pro Eye Tracker Manager.
+    Otwórz tę stronę na monitorze z okulografem.</p>
   <div class="panel row">
     <label>Kod uczestnika <input id="pid" value="P01" size="8"></label>
     <label>Tempo [słów/min] <input id="wpm" type="number" value="450" min="150" max="900" step="25" style="width:100px"></label>
@@ -27,7 +27,7 @@
     <button id="connect">Połącz</button>
   </div>
   <div class="panel">
-    <div class="row"><b>Eye-tracker:</b> <span id="status" class="pill bad">niepołączony</span> <span id="rate" class="muted small"></span></div>
+    <div class="row"><b>Okulograf:</b> <span id="status" class="pill bad">niepołączony</span> <span id="rate" class="muted small"></span></div>
     <div id="file" class="muted small"></div>
     <div id="texts" class="muted small" style="margin-top:6px"></div>
   </div>
@@ -38,7 +38,7 @@
   </div>
   <div class="row">
     <button id="start" class="primary">Start (pełny ekran)</button>
-    <button id="start-nogaze">Start bez eye-trackera (test)</button>
+    <button id="start-nogaze">Start bez okulografu (test)</button>
   </div>
 </main>
 
