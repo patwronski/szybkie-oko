@@ -1,9 +1,9 @@
 // Strona badania: wszystkie liczby z data/results.json i data/sessions/PAT.json (PRD-03 §3, kryterium 4).
 // Wykresy: SVG bez bibliotek, zgodnie ze skillem dataviz (cienkie znaczniki, legenda, podpowiedzi, tabele).
 
-import { orpIndex, renderWord } from "./prezentacja.js?v=3";
+import { orpIndex, renderWord } from "./prezentacja.js?v=4";
 
-const V = "3"; // wersja plików danych (omija starą pamięć podręczną przeglądarki)
+const V = "4"; // wersja plików danych (omija starą pamięć podręczną przeglądarki)
 
 const $ = (id) => document.getElementById(id);
 const SVGNS = "http://www.w3.org/2000/svg";
@@ -172,7 +172,7 @@ safe(function usefulness() {
   const box = $("imp");
   for (const [lead, body] of items) {
     const p = h("p");
-    p.appendChild(h("b", lead + " "));
+    p.appendChild(h("b", lead + " ", lead === "Tempo AI mogło pomóc w rozumieniu." ? "hl" : null));
     p.appendChild(document.createTextNode(body));
     box.appendChild(p);
   }
