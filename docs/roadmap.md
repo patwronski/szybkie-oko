@@ -97,7 +97,7 @@ Phase 3 summary (2026-11-29): `tools/analyze.py` writes `data/results.json` and 
 | 4.3 | Study page | `study.html` + `src/study.js`: question + n=1 note, method, Q1–Q3 with 4 charts (tables + tooltips), what went wrong, limitations, next steps, data & code | 03 S1, S3–S6 | Every number comes from `results.json` / `sessions/PAT.json` | ☑ (local, headless check: no console errors) |
 | 4.4 | Replay viewer | Word + gaze dot + timeline with AI bars and markers | 03 S2 | The replay stays in sync with the word timeline | ☑ (in `src/study.js`; play/pause/scrub/speed, answers list) |
 | 4.5 | Adaptive mode test | `?gaze=1` with mock | 04 | Acceptance 1 in PRD-04 | ◐ |
-| 4.6 | README (Polish + English), licences, data folder | `README.md`, `LICENSE`, `data/LICENSE` | 00 §10 | Someone else could repeat the study | ☐ |
+| 4.6 | README, licences, data folder | `README.md` (Polish, with links to the trainer and study page), `LICENSE`, `data/LICENSE.md` | 00 §10 | Someone else could repeat the study | ☑ 2026-11-29 |
 | 4.7 | Publish | GitHub repo `szybkie-oko` + Pages (**only after you approve**) | 00 §10 | The Pages URL works with no key and no tracker | ☑ live 2026-11-29: https://patwronski.github.io/szybkie-oko/ (headless check: both modes, quiz, heatmap, no console errors) |
 
 ---
