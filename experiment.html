@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Szybkie Oko — sesja badawcza</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    main { max-width: 760px; margin: 40px auto; padding: 0 20px; display: grid; gap: 16px; }
+    .screen-msg { max-width: 760px; text-align: center; font-size: 22px; line-height: 1.6; padding: 0 24px; }
+    .screen-msg kbd { border: 1px solid var(--line); border-radius: 6px; padding: 1px 8px; font-family: var(--mono); }
+    .val-dot { position: fixed; z-index: 20; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: var(--accent); transition: transform 1.2s ease-in; }
+    .val-dot::after { content: ""; position: absolute; left: 8px; top: 8px; width: 6px; height: 6px; border-radius: 50%; background: #fff; }
+    .quiz-box { width: min(760px, 90vw); }
+    label { display: grid; gap: 4px; }
+  </style>
+</head>
+<body>
+<main id="setup">
+  <h1>Szybkie Oko — sesja badawcza</h1>
+  <p class="muted">Najpierw uruchom <code>python tools/gaze_server.py</code> i skalibruj eye-tracker w Tobii Pro Eye Tracker Manager.
+    Otwórz tę stronę na monitorze z eye-trackerem.</p>
+  <div class="panel row">
+    <label>Kod uczestnika <input id="pid" value="P01" size="8"></label>
+    <label>Tempo [słów/min] <input id="wpm" type="number" value="450" min="150" max="900" step="25" style="width:100px"></label>
+    <label>Serwer wzroku <input id="url" value="ws://127.0.0.1:8765" size="22"></label>
+    <button id="connect">Połącz</button>
+  </div>
+  <div class="panel">
+    <div class="row"><b>Eye-tracker:</b> <span id="status" class="pill bad">niepołączony</span> <span id="rate" class="muted small"></span></div>
+    <div id="file" class="muted small"></div>
+    <div id="texts" class="muted small" style="margin-top:6px"></div>
+  </div>
+  <div class="panel">
+    <b>Przebieg (~25 min):</b> walidacja 9 punktów → tekst treningowy → 8 tekstów w tunelowej prezentacji wzrokowej (po każdym 4 pytania + ocena trudności),
+    przerwa po 4. tekście → walidacja końcowa. Klawisze: <kbd>spacja</kbd> dalej, <kbd>1</kbd>–<kbd>4</kbd> odpowiedzi, <kbd>Esc</kbd> przerwij.
+    <label class="row small" style="display:flex;margin-top:10px"><input type="checkbox" id="showgaze"> pokazuj punkt wzroku na ekranie ustawień (test)</label>
+  </div>
+  <div class="row">
+    <button id="start" class="primary">Start (pełny ekran)</button>
+    <button id="start-nogaze">Start bez eye-trackera (test)</button>
+  </div>
+</main>
+
+<div id="stage" class="stage full hidden">
+  <div class="reticle top"></div><div class="reticle bottom"></div>
+  <div id="word" class="word"><span class="l"></span><span class="p"></span><span class="r"></span></div>
+  <div id="fix" class="fixation hidden">+</div>
+  <div id="msg" class="screen-msg hidden"></div>
+  <div id="quiz" class="quiz-box hidden"></div>
+</div>
+<div id="dot" class="gaze-dot hidden"></div>
+
+<script type="module" src="src/experiment.js"></script>
+</body>
+</html>
