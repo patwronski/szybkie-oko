@@ -3,8 +3,8 @@
 Szybkie Oko to otwarte narzędzie do czytania polskich tekstów metodą tunelowej prezentacji wzrokowej, czyli wyświetlania tekstu po jednym słowie w stałym punkcie ekranu, wraz z towarzyszącym mu badaniem pilotażowym. Czas ekspozycji każdego słowa zależy od jego trudności, którą przed odczytem szacuje model językowy Claude (Anthropic) w skali 0–9, przy niezmienionym średnim tempie. Badanie (n = 1, okulograf Tobii Pro X3-120, 120 Hz, 450 słów na minutę) zestawia tę ocenę z zachowaniem wzroku dla 1032 słów z 8 tekstów i porównuje rozumienie tekstu przy tempie sterowanym przez AI oraz tempie klasycznym.
 
 **Strony:**
-- Trener: https://patwronski.github.io/szybkie-oko/
-- Badanie, wyniki i odtwarzacz wzroku: https://patwronski.github.io/szybkie-oko/study.html
+- Trener: https://patwronski.github.io/tunnel-vision-research
+- Badanie, wyniki i odtwarzacz wzroku: https://patwronski.github.io/tunnel-vision-research/study.html
 
 ![Tryb adaptacyjny z okulografem: po mrugnięciu tekst zatrzymuje się i powtarza słowo](assets/demo/demo-mrugniecie.gif)
 
